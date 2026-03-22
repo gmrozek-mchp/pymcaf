@@ -1,0 +1,511 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Test Harness &mdash; pymcaf 0.1.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+
+  
+    <link rel="canonical" href="https://gmrozek-mchp.github.io/pymcaf/api/test_harness.html" />
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=01f34227"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Backend" href="backend.html" />
+    <link rel="prev" title="Motor" href="motor.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            pymcaf
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../quickstart.html">Quick Start</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guide/index.html">User Guide</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">API Reference</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="connection.html">Connection</a></li>
+<li class="toctree-l2"><a class="reference internal" href="motor.html">Motor</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Test Harness</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#pymcaf.test_harness.SquareWavePerturbation"><code class="docutils literal notranslate"><span class="pre">SquareWavePerturbation</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.test_harness.SquareWavePerturbation.active"><code class="docutils literal notranslate"><span class="pre">SquareWavePerturbation.active</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.test_harness.SquareWavePerturbation.start"><code class="docutils literal notranslate"><span class="pre">SquareWavePerturbation.start()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.test_harness.SquareWavePerturbation.stop"><code class="docutils literal notranslate"><span class="pre">SquareWavePerturbation.stop()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.test_harness.SquareWavePerturbation.halfperiod"><code class="docutils literal notranslate"><span class="pre">SquareWavePerturbation.halfperiod</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.test_harness.SquareWavePerturbation.idq_amplitude"><code class="docutils literal notranslate"><span class="pre">SquareWavePerturbation.idq_amplitude</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.test_harness.SquareWavePerturbation.velocity_amplitude"><code class="docutils literal notranslate"><span class="pre">SquareWavePerturbation.velocity_amplitude</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.test_harness.SquareWavePerturbation.vdq_amplitude"><code class="docutils literal notranslate"><span class="pre">SquareWavePerturbation.vdq_amplitude</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#pymcaf.test_harness.AsymmetricPerturbation"><code class="docutils literal notranslate"><span class="pre">AsymmetricPerturbation</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.test_harness.AsymmetricPerturbation.active"><code class="docutils literal notranslate"><span class="pre">AsymmetricPerturbation.active</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.test_harness.AsymmetricPerturbation.start"><code class="docutils literal notranslate"><span class="pre">AsymmetricPerturbation.start()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.test_harness.AsymmetricPerturbation.stop"><code class="docutils literal notranslate"><span class="pre">AsymmetricPerturbation.stop()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.test_harness.AsymmetricPerturbation.phase"><code class="docutils literal notranslate"><span class="pre">AsymmetricPerturbation.phase()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.test_harness.AsymmetricPerturbation.autobalance_ratio"><code class="docutils literal notranslate"><span class="pre">AsymmetricPerturbation.autobalance_ratio</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.test_harness.AsymmetricPerturbation.step_count"><code class="docutils literal notranslate"><span class="pre">AsymmetricPerturbation.step_count</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.test_harness.AsymmetricPerturbation.step_idq"><code class="docutils literal notranslate"><span class="pre">AsymmetricPerturbation.step_idq</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#pymcaf.test_harness.TestHarness"><code class="docutils literal notranslate"><span class="pre">TestHarness</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.test_harness.TestHarness.guard_active"><code class="docutils literal notranslate"><span class="pre">TestHarness.guard_active</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.test_harness.TestHarness.enable_guard"><code class="docutils literal notranslate"><span class="pre">TestHarness.enable_guard()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.test_harness.TestHarness.disable_guard"><code class="docutils literal notranslate"><span class="pre">TestHarness.disable_guard()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.test_harness.TestHarness.operating_mode"><code class="docutils literal notranslate"><span class="pre">TestHarness.operating_mode</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.test_harness.TestHarness.overrides"><code class="docutils literal notranslate"><span class="pre">TestHarness.overrides</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.test_harness.TestHarness.set_override_flags"><code class="docutils literal notranslate"><span class="pre">TestHarness.set_override_flags()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.test_harness.TestHarness.force_state"><code class="docutils literal notranslate"><span class="pre">TestHarness.force_state()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.test_harness.TestHarness.override_omega_electrical"><code class="docutils literal notranslate"><span class="pre">TestHarness.override_omega_electrical</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.test_harness.TestHarness.commutation_on_off_max_count"><code class="docutils literal notranslate"><span class="pre">TestHarness.commutation_on_off_max_count</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.test_harness.TestHarness.commutation_on_off_threshold"><code class="docutils literal notranslate"><span class="pre">TestHarness.commutation_on_off_threshold</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.test_harness.TestHarness.override_zsm_offset"><code class="docutils literal notranslate"><span class="pre">TestHarness.override_zsm_offset</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.test_harness.TestHarness.enter_current_mode"><code class="docutils literal notranslate"><span class="pre">TestHarness.enter_current_mode()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.test_harness.TestHarness.enter_force_voltage_mode"><code class="docutils literal notranslate"><span class="pre">TestHarness.enter_force_voltage_mode()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.test_harness.TestHarness.enter_velocity_override_mode"><code class="docutils literal notranslate"><span class="pre">TestHarness.enter_velocity_override_mode()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.test_harness.TestHarness.exit_to_normal"><code class="docutils literal notranslate"><span class="pre">TestHarness.exit_to_normal()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="backend.html">Backend</a></li>
+<li class="toctree-l2"><a class="reference internal" href="types.html">Types</a></li>
+<li class="toctree-l2"><a class="reference internal" href="constants.html">Constants</a></li>
+<li class="toctree-l2"><a class="reference internal" href="parameters.html">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scope.html">Scope</a></li>
+<li class="toctree-l2"><a class="reference internal" href="backends.html">Backends</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">pymcaf</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">API Reference</a></li>
+      <li class="breadcrumb-item active">Test Harness</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/api/test_harness.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="module-pymcaf.test_harness">
+<span id="test-harness"></span><h1>Test Harness<a class="headerlink" href="#module-pymcaf.test_harness" title="Link to this heading"></a></h1>
+<p>MCAF test harness interface.</p>
+<p>Provides typed access to the MCAF runtime test harness: guard
+management, operating modes, override flags, state transitions,
+and perturbation signal configuration.</p>
+<p>All amplitude values use engineering units (Amps, Volts, RPM).
+MCAF-specific firmware variable paths are internal constants.</p>
+<p>Reference: <a class="reference external" href="https://microchiptech.github.io/mcaf-doc/9.0.1/components/testharness.html">https://microchiptech.github.io/mcaf-doc/9.0.1/components/testharness.html</a></p>
+<dl class="py class">
+<dt class="sig sig-object py" id="pymcaf.test_harness.SquareWavePerturbation">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pymcaf.test_harness.</span></span><span class="sig-name descname"><span class="pre">SquareWavePerturbation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">conn</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pymcaf/test_harness.html#SquareWavePerturbation"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pymcaf.test_harness.SquareWavePerturbation" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/library/functions.html#object" title="(in Python v3.14)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>Symmetric square-wave perturbation control.</p>
+<p>Access via <code class="xref py py-attr docutils literal notranslate"><span class="pre">TestHarness.sqwave</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>conn</strong> (<a class="reference internal" href="connection.html#pymcaf.connection.Connection" title="pymcaf.connection.Connection"><em>Connection</em></a>)</p>
+</dd>
+</dl>
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.test_harness.SquareWavePerturbation.active">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">active</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#bool" title="(in Python v3.14)"><span class="pre">bool</span></a></span><a class="headerlink" href="#pymcaf.test_harness.SquareWavePerturbation.active" title="Link to this definition"></a></dt>
+<dd><p>Whether the square wave is currently running.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pymcaf.test_harness.SquareWavePerturbation.start">
+<span class="sig-name descname"><span class="pre">start</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pymcaf/test_harness.html#SquareWavePerturbation.start"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pymcaf.test_harness.SquareWavePerturbation.start" title="Link to this definition"></a></dt>
+<dd><p>Start the square wave (sets <code class="docutils literal notranslate"><span class="pre">sqwave.value</span> <span class="pre">=</span> <span class="pre">1</span></code>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pymcaf.test_harness.SquareWavePerturbation.stop">
+<span class="sig-name descname"><span class="pre">stop</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pymcaf/test_harness.html#SquareWavePerturbation.stop"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pymcaf.test_harness.SquareWavePerturbation.stop" title="Link to this definition"></a></dt>
+<dd><p>Stop the square wave (sets <code class="docutils literal notranslate"><span class="pre">sqwave.value</span> <span class="pre">=</span> <span class="pre">0</span></code>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.test_harness.SquareWavePerturbation.halfperiod">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">halfperiod</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#int" title="(in Python v3.14)"><span class="pre">int</span></a></span><a class="headerlink" href="#pymcaf.test_harness.SquareWavePerturbation.halfperiod" title="Link to this definition"></a></dt>
+<dd><p>Half-period in PWM/ISR cycles.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.test_harness.SquareWavePerturbation.idq_amplitude">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">idq_amplitude</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="types.html#pymcaf.types.DQPair" title="pymcaf.types.DQPair"><span class="pre">DQPair</span></a></span><a class="headerlink" href="#pymcaf.test_harness.SquareWavePerturbation.idq_amplitude" title="Link to this definition"></a></dt>
+<dd><p>Current perturbation amplitude (Amps).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.test_harness.SquareWavePerturbation.velocity_amplitude">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">velocity_amplitude</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></span><a class="headerlink" href="#pymcaf.test_harness.SquareWavePerturbation.velocity_amplitude" title="Link to this definition"></a></dt>
+<dd><p>Velocity perturbation amplitude (RPM).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.test_harness.SquareWavePerturbation.vdq_amplitude">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">vdq_amplitude</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="types.html#pymcaf.types.DQPair" title="pymcaf.types.DQPair"><span class="pre">DQPair</span></a></span><a class="headerlink" href="#pymcaf.test_harness.SquareWavePerturbation.vdq_amplitude" title="Link to this definition"></a></dt>
+<dd><p>Voltage perturbation amplitude (Volts).</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="pymcaf.test_harness.AsymmetricPerturbation">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pymcaf.test_harness.</span></span><span class="sig-name descname"><span class="pre">AsymmetricPerturbation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">conn</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pymcaf/test_harness.html#AsymmetricPerturbation"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pymcaf.test_harness.AsymmetricPerturbation" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/library/functions.html#object" title="(in Python v3.14)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>Asymmetric pulse waveform perturbation control (MCAF R7+).</p>
+<p>Access via <code class="xref py py-attr docutils literal notranslate"><span class="pre">TestHarness.asymmetric</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>conn</strong> (<a class="reference internal" href="connection.html#pymcaf.connection.Connection" title="pymcaf.connection.Connection"><em>Connection</em></a>)</p>
+</dd>
+</dl>
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.test_harness.AsymmetricPerturbation.active">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">active</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#bool" title="(in Python v3.14)"><span class="pre">bool</span></a></span><a class="headerlink" href="#pymcaf.test_harness.AsymmetricPerturbation.active" title="Link to this definition"></a></dt>
+<dd><p>Whether the asymmetric perturbation is running.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pymcaf.test_harness.AsymmetricPerturbation.start">
+<span class="sig-name descname"><span class="pre">start</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pymcaf/test_harness.html#AsymmetricPerturbation.start"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pymcaf.test_harness.AsymmetricPerturbation.start" title="Link to this definition"></a></dt>
+<dd><p>Start the asymmetric perturbation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pymcaf.test_harness.AsymmetricPerturbation.stop">
+<span class="sig-name descname"><span class="pre">stop</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pymcaf/test_harness.html#AsymmetricPerturbation.stop"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pymcaf.test_harness.AsymmetricPerturbation.stop" title="Link to this definition"></a></dt>
+<dd><p>Stop the asymmetric perturbation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pymcaf.test_harness.AsymmetricPerturbation.phase">
+<span class="sig-name descname"><span class="pre">phase</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">k</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pymcaf/test_harness.html#AsymmetricPerturbation.phase"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pymcaf.test_harness.AsymmetricPerturbation.phase" title="Link to this definition"></a></dt>
+<dd><p>Get configuration for phase <em>k</em> (0 or 1).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>k</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#int" title="(in Python v3.14)"><em>int</em></a>) – Phase index (0 or 1).</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>_AsymmetricPhase</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.test_harness.AsymmetricPerturbation.autobalance_ratio">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">autobalance_ratio</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></span><a class="headerlink" href="#pymcaf.test_harness.AsymmetricPerturbation.autobalance_ratio" title="Link to this definition"></a></dt>
+<dd><p>Autobalance ratio (Q16 stored, returned as float 0.0-1.0).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.test_harness.AsymmetricPerturbation.step_count">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">step_count</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#int" title="(in Python v3.14)"><span class="pre">int</span></a></span><a class="headerlink" href="#pymcaf.test_harness.AsymmetricPerturbation.step_count" title="Link to this definition"></a></dt>
+<dd><p>Number of times to step the current per phase.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.test_harness.AsymmetricPerturbation.step_idq">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">step_idq</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="types.html#pymcaf.types.DQPair" title="pymcaf.types.DQPair"><span class="pre">DQPair</span></a></span><a class="headerlink" href="#pymcaf.test_harness.AsymmetricPerturbation.step_idq" title="Link to this definition"></a></dt>
+<dd><p>Current step size per iteration (Amps).</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="pymcaf.test_harness.TestHarness">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pymcaf.test_harness.</span></span><span class="sig-name descname"><span class="pre">TestHarness</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">conn</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pymcaf/test_harness.html#TestHarness"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pymcaf.test_harness.TestHarness" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/library/functions.html#object" title="(in Python v3.14)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>Interface to the MCAF runtime test harness.</p>
+<p>Provides guard management, operating mode control, override flags,
+forced state transitions, and perturbation signal configuration.</p>
+<p>Instantiated automatically by <code class="xref py py-attr docutils literal notranslate"><span class="pre">pymcaf.Connection.test_harness</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>conn</strong> (<a class="reference internal" href="connection.html#pymcaf.connection.Connection" title="pymcaf.connection.Connection"><em>Connection</em></a>)</p>
+</dd>
+</dl>
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.test_harness.TestHarness.guard_active">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">guard_active</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#bool" title="(in Python v3.14)"><span class="pre">bool</span></a></span><a class="headerlink" href="#pymcaf.test_harness.TestHarness.guard_active" title="Link to this definition"></a></dt>
+<dd><p>Whether the test harness guard is currently enabled.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pymcaf.test_harness.TestHarness.enable_guard">
+<span class="sig-name descname"><span class="pre">enable_guard</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pymcaf/test_harness.html#TestHarness.enable_guard"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pymcaf.test_harness.TestHarness.enable_guard" title="Link to this definition"></a></dt>
+<dd><p>Activate the test harness guard and start timeout refresh.</p>
+<p>Sets <code class="docutils literal notranslate"><span class="pre">systemData.testing.guard.key</span> <span class="pre">=</span> <span class="pre">0xD1A6</span></code> and periodically
+refreshes the timeout counter to prevent automatic guard expiry.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pymcaf.test_harness.TestHarness.disable_guard">
+<span class="sig-name descname"><span class="pre">disable_guard</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pymcaf/test_harness.html#TestHarness.disable_guard"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pymcaf.test_harness.TestHarness.disable_guard" title="Link to this definition"></a></dt>
+<dd><p>Deactivate the test harness guard and stop the refresh thread.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.test_harness.TestHarness.operating_mode">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">operating_mode</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="constants.html#pymcaf.constants.OperatingMode" title="pymcaf.constants.OperatingMode"><span class="pre">OperatingMode</span></a></span><a class="headerlink" href="#pymcaf.test_harness.TestHarness.operating_mode" title="Link to this definition"></a></dt>
+<dd><p>Current test harness operating mode.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.test_harness.TestHarness.overrides">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">overrides</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#int" title="(in Python v3.14)"><span class="pre">int</span></a></span><a class="headerlink" href="#pymcaf.test_harness.TestHarness.overrides" title="Link to this definition"></a></dt>
+<dd><p>Raw override bitfield value.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pymcaf.test_harness.TestHarness.set_override_flags">
+<span class="sig-name descname"><span class="pre">set_override_flags</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pymcaf/test_harness.html#TestHarness.set_override_flags"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pymcaf.test_harness.TestHarness.set_override_flags" title="Link to this definition"></a></dt>
+<dd><p>Set individual override flags by name.</p>
+<p>Keyword arguments correspond to <a class="reference internal" href="constants.html#pymcaf.constants.OverrideFlag" title="pymcaf.constants.OverrideFlag"><code class="xref py py-class docutils literal notranslate"><span class="pre">OverrideFlag</span></code></a>
+member names in lowercase:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">velocity_command</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">commutation</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">dc_link_compensation</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">stall_detection</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">startup_pause</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">flux_control</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">zero_sequence_modulation</span></code></p></li>
+</ul>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>kwargs</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#bool" title="(in Python v3.14)"><em>bool</em></a>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pymcaf.test_harness.TestHarness.force_state">
+<span class="sig-name descname"><span class="pre">force_state</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">transition</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pymcaf/test_harness.html#TestHarness.force_state"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pymcaf.test_harness.TestHarness.force_state" title="Link to this definition"></a></dt>
+<dd><p>Force a state machine transition.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>transition</strong> (<a class="reference internal" href="constants.html#pymcaf.constants.ForceState" title="pymcaf.constants.ForceState"><em>ForceState</em></a><em> | </em><a class="reference external" href="https://docs.python.org/3/library/functions.html#int" title="(in Python v3.14)"><em>int</em></a>) – One of the <a class="reference internal" href="constants.html#pymcaf.constants.ForceState" title="pymcaf.constants.ForceState"><code class="xref py py-class docutils literal notranslate"><span class="pre">ForceState</span></code></a> values.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.test_harness.TestHarness.override_omega_electrical">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">override_omega_electrical</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#int" title="(in Python v3.14)"><span class="pre">int</span></a></span><a class="headerlink" href="#pymcaf.test_harness.TestHarness.override_omega_electrical" title="Link to this definition"></a></dt>
+<dd><p>Commutation override frequency (raw int16 dtheta/dt counts).</p>
+<p>Note: this has different scaling than <code class="docutils literal notranslate"><span class="pre">motor.omegaElectrical</span></code>.
+With N=1 k=1 at 20 kHz ISR, 1 count = ~0.305 Hz electrical.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.test_harness.TestHarness.commutation_on_off_max_count">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">commutation_on_off_max_count</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#int" title="(in Python v3.14)"><span class="pre">int</span></a></span><a class="headerlink" href="#pymcaf.test_harness.TestHarness.commutation_on_off_max_count" title="Link to this definition"></a></dt>
+<dd><p>On-off commutation period N-1 (MCAF R4+).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.test_harness.TestHarness.commutation_on_off_threshold">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">commutation_on_off_threshold</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#int" title="(in Python v3.14)"><span class="pre">int</span></a></span><a class="headerlink" href="#pymcaf.test_harness.TestHarness.commutation_on_off_threshold" title="Link to this definition"></a></dt>
+<dd><p>On-off commutation active cycles k (MCAF R4+).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.test_harness.TestHarness.override_zsm_offset">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">override_zsm_offset</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#int" title="(in Python v3.14)"><span class="pre">int</span></a></span><a class="headerlink" href="#pymcaf.test_harness.TestHarness.override_zsm_offset" title="Link to this definition"></a></dt>
+<dd><p>Zero-sequence modulation override offset (raw counts).</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pymcaf.test_harness.TestHarness.enter_current_mode">
+<span class="sig-name descname"><span class="pre">enter_current_mode</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pymcaf/test_harness.html#TestHarness.enter_current_mode"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pymcaf.test_harness.TestHarness.enter_current_mode" title="Link to this definition"></a></dt>
+<dd><p>Enter OM_FORCE_CURRENT mode safely.</p>
+<dl class="simple">
+<dt>Follows MCAF section 4.5.15.2:</dt><dd><ol class="arabic simple">
+<li><p>Enable guard</p></li>
+<li><p>Set operatingMode = OM_DISABLED</p></li>
+<li><p>Zero dq current commands</p></li>
+<li><p>Set operatingMode = OM_FORCE_CURRENT</p></li>
+</ol>
+</dd>
+</dl>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pymcaf.test_harness.TestHarness.enter_force_voltage_mode">
+<span class="sig-name descname"><span class="pre">enter_force_voltage_mode</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pymcaf/test_harness.html#TestHarness.enter_force_voltage_mode"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pymcaf.test_harness.TestHarness.enter_force_voltage_mode" title="Link to this definition"></a></dt>
+<dd><p>Enter OM_FORCE_VOLTAGE_DQ mode.</p>
+<dl class="simple">
+<dt>Follows MCAF section 4.5.15.1:</dt><dd><ol class="arabic simple">
+<li><p>Enable guard</p></li>
+<li><p>Set operatingMode = OM_DISABLED</p></li>
+<li><p>Set commutation override</p></li>
+<li><p>Set operatingMode = OM_FORCE_VOLTAGE_DQ</p></li>
+</ol>
+</dd>
+</dl>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pymcaf.test_harness.TestHarness.enter_velocity_override_mode">
+<span class="sig-name descname"><span class="pre">enter_velocity_override_mode</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pymcaf/test_harness.html#TestHarness.enter_velocity_override_mode"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pymcaf.test_harness.TestHarness.enter_velocity_override_mode" title="Link to this definition"></a></dt>
+<dd><p>Enter normal mode with velocity command override.</p>
+<dl class="simple">
+<dt>Follows MCAF section 4.5.15.3:</dt><dd><ol class="arabic simple">
+<li><p>Enable guard</p></li>
+<li><p>Set velocity command override flag</p></li>
+<li><p>Force motor to RUN state</p></li>
+</ol>
+</dd>
+</dl>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pymcaf.test_harness.TestHarness.exit_to_normal">
+<span class="sig-name descname"><span class="pre">exit_to_normal</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pymcaf/test_harness.html#TestHarness.exit_to_normal"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pymcaf.test_harness.TestHarness.exit_to_normal" title="Link to this definition"></a></dt>
+<dd><p>Return to normal operation safely.</p>
+<dl class="simple">
+<dt>Steps:</dt><dd><ol class="arabic simple">
+<li><p>Stop any active perturbation</p></li>
+<li><p>Clear overrides</p></li>
+<li><p>Set operatingMode = OM_NORMAL</p></li>
+<li><p>Force state to STOP</p></li>
+<li><p>Disable guard</p></li>
+</ol>
+</dd>
+</dl>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="motor.html" class="btn btn-neutral float-left" title="Motor" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="backend.html" class="btn btn-neutral float-right" title="Backend" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024-2026, Microchip Technology, Inc..</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

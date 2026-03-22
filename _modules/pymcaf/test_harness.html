@@ -1,0 +1,718 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pymcaf.test_harness &mdash; pymcaf 0.1.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+
+  
+    <link rel="canonical" href="https://gmrozek-mchp.github.io/pymcaf/_modules/pymcaf/test_harness.html" />
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=01f34227"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            pymcaf
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../quickstart.html">Quick Start</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../guide/index.html">User Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../api/index.html">API Reference</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">pymcaf</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">pymcaf.test_harness</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for pymcaf.test_harness</h1><div class="highlight"><pre>
+<span></span><span class="sd">&quot;&quot;&quot;MCAF test harness interface.</span>
+
+<span class="sd">Provides typed access to the MCAF runtime test harness: guard</span>
+<span class="sd">management, operating modes, override flags, state transitions,</span>
+<span class="sd">and perturbation signal configuration.</span>
+
+<span class="sd">All amplitude values use engineering units (Amps, Volts, RPM).</span>
+<span class="sd">MCAF-specific firmware variable paths are internal constants.</span>
+
+<span class="sd">Reference: https://microchiptech.github.io/mcaf-doc/9.0.1/components/testharness.html</span>
+<span class="sd">&quot;&quot;&quot;</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">threading</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">pymcaf.constants</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">GUARD_KEY_RESET</span><span class="p">,</span>
+    <span class="n">GUARD_KEY_VALID</span><span class="p">,</span>
+    <span class="n">GUARD_TIMEOUT_MAX</span><span class="p">,</span>
+    <span class="n">ForceState</span><span class="p">,</span>
+    <span class="n">OperatingMode</span><span class="p">,</span>
+    <span class="n">OverrideFlag</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pymcaf.types</span><span class="w"> </span><span class="kn">import</span> <span class="n">DQPair</span>
+
+<span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">pymcaf.connection</span><span class="w"> </span><span class="kn">import</span> <span class="n">Connection</span>
+
+<span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
+
+<span class="c1"># At 20 kHz ISR, 0xFFFF counts = ~3.27 seconds.  Refresh well before expiry.</span>
+<span class="n">_GUARD_REFRESH_INTERVAL_S</span> <span class="o">=</span> <span class="mf">1.5</span>
+
+<span class="c1"># ── MCAF firmware variable paths (internal) ──────────────────────────</span>
+
+<span class="n">_VAR_GUARD_KEY</span> <span class="o">=</span> <span class="s2">&quot;systemData.testing.guard.key&quot;</span>
+<span class="n">_VAR_GUARD_TIMEOUT</span> <span class="o">=</span> <span class="s2">&quot;systemData.testing.guard.timeout&quot;</span>
+<span class="n">_VAR_OPERATING_MODE</span> <span class="o">=</span> <span class="s2">&quot;motor.testing.operatingMode&quot;</span>
+<span class="n">_VAR_OVERRIDES</span> <span class="o">=</span> <span class="s2">&quot;motor.testing.overrides&quot;</span>
+<span class="n">_VAR_FORCE_STATE</span> <span class="o">=</span> <span class="s2">&quot;motor.testing.forceStateChange&quot;</span>
+<span class="n">_VAR_MOTOR_STATE</span> <span class="o">=</span> <span class="s2">&quot;motor.state&quot;</span>
+
+<span class="n">_VAR_OVERRIDE_OMEGA</span> <span class="o">=</span> <span class="s2">&quot;motor.testing.overrideOmegaElectrical&quot;</span>
+<span class="n">_VAR_OVERRIDE_COMM_MAX</span> <span class="o">=</span> <span class="s2">&quot;motor.testing.overrideCommutationOnOff.maxCount&quot;</span>
+<span class="n">_VAR_OVERRIDE_COMM_THRESH</span> <span class="o">=</span> <span class="s2">&quot;motor.testing.overrideCommutationOnOff.threshold&quot;</span>
+<span class="n">_VAR_OVERRIDE_ZSM_OFFSET</span> <span class="o">=</span> <span class="s2">&quot;motor.testing.overrideZeroSequenceOffset&quot;</span>
+
+<span class="c1"># Square wave perturbation</span>
+<span class="n">_VAR_SQ_VALUE</span> <span class="o">=</span> <span class="s2">&quot;motor.testing.sqwave.value&quot;</span>
+<span class="n">_VAR_SQ_HALFPERIOD</span> <span class="o">=</span> <span class="s2">&quot;motor.testing.sqwave.halfperiod&quot;</span>
+<span class="n">_VAR_SQ_IDQ_D</span> <span class="o">=</span> <span class="s2">&quot;motor.testing.sqwave.idq.d&quot;</span>
+<span class="n">_VAR_SQ_IDQ_Q</span> <span class="o">=</span> <span class="s2">&quot;motor.testing.sqwave.idq.q&quot;</span>
+<span class="n">_VAR_SQ_VEL_ELEC</span> <span class="o">=</span> <span class="s2">&quot;motor.testing.sqwave.velocity.electrical&quot;</span>
+<span class="n">_VAR_SQ_VDQ_D</span> <span class="o">=</span> <span class="s2">&quot;motor.testing.sqwave.vdq.d&quot;</span>
+<span class="n">_VAR_SQ_VDQ_Q</span> <span class="o">=</span> <span class="s2">&quot;motor.testing.sqwave.vdq.q&quot;</span>
+
+<span class="c1"># Asymmetric perturbation</span>
+<span class="n">_VAR_AP_ENABLE</span> <span class="o">=</span> <span class="s2">&quot;motor.testing.perturb.enable&quot;</span>
+<span class="n">_VAR_AP_AUTOBALANCE</span> <span class="o">=</span> <span class="s2">&quot;motor.testing.perturb.autobalanceRatio&quot;</span>
+<span class="n">_VAR_AP_STEP_COUNT</span> <span class="o">=</span> <span class="s2">&quot;motor.testing.perturb.step.count&quot;</span>
+<span class="n">_VAR_AP_STEP_IDQ_D</span> <span class="o">=</span> <span class="s2">&quot;motor.testing.perturb.step.idq.d&quot;</span>
+<span class="n">_VAR_AP_STEP_IDQ_Q</span> <span class="o">=</span> <span class="s2">&quot;motor.testing.perturb.step.idq.q&quot;</span>
+
+<span class="c1"># Current command (used by mode-entry procedures)</span>
+<span class="n">_VAR_IDQCMDRAW_D</span> <span class="o">=</span> <span class="s2">&quot;motor.idqCmdRaw.d&quot;</span>
+<span class="n">_VAR_IDQCMDRAW_Q</span> <span class="o">=</span> <span class="s2">&quot;motor.idqCmdRaw.q&quot;</span>
+
+<span class="c1"># Fullscale parameter keys</span>
+<span class="n">_FS_CURRENT</span> <span class="o">=</span> <span class="s2">&quot;mcapi.fullscale.current&quot;</span>
+<span class="n">_FS_VOLTAGE</span> <span class="o">=</span> <span class="s2">&quot;mcapi.fullscale.voltage&quot;</span>
+<span class="n">_FS_VELOCITY</span> <span class="o">=</span> <span class="s2">&quot;mcapi.fullscale.velocity&quot;</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_ap_phase_var</span><span class="p">(</span><span class="n">phase</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">suffix</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Build an asymmetric perturbation phase variable path.&quot;&quot;&quot;</span>
+    <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;motor.testing.perturb.phase[</span><span class="si">{</span><span class="n">phase</span><span class="si">}</span><span class="s2">].</span><span class="si">{</span><span class="n">suffix</span><span class="si">}</span><span class="s2">&quot;</span>
+
+
+<span class="c1"># ── Perturbation sub-interfaces ──────────────────────────────────────</span>
+
+
+<div class="viewcode-block" id="SquareWavePerturbation">
+<a class="viewcode-back" href="../../api/test_harness.html#pymcaf.test_harness.SquareWavePerturbation">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">SquareWavePerturbation</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Symmetric square-wave perturbation control.</span>
+
+<span class="sd">    Access via :attr:`TestHarness.sqwave`.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">conn</span><span class="p">:</span> <span class="n">Connection</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span> <span class="o">=</span> <span class="n">conn</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">active</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Whether the square wave is currently running.&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_raw</span><span class="p">(</span><span class="n">_VAR_SQ_VALUE</span><span class="p">))</span> <span class="o">!=</span> <span class="mi">0</span>
+
+<div class="viewcode-block" id="SquareWavePerturbation.start">
+<a class="viewcode-back" href="../../api/test_harness.html#pymcaf.test_harness.SquareWavePerturbation.start">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">start</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Start the square wave (sets ``sqwave.value = 1``).&quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">write_raw</span><span class="p">(</span><span class="n">_VAR_SQ_VALUE</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Square wave perturbation started&quot;</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="SquareWavePerturbation.stop">
+<a class="viewcode-back" href="../../api/test_harness.html#pymcaf.test_harness.SquareWavePerturbation.stop">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">stop</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Stop the square wave (sets ``sqwave.value = 0``).&quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">write_raw</span><span class="p">(</span><span class="n">_VAR_SQ_VALUE</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Square wave perturbation stopped&quot;</span><span class="p">)</span></div>
+
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">halfperiod</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Half-period in PWM/ISR cycles.&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_raw</span><span class="p">(</span><span class="n">_VAR_SQ_HALFPERIOD</span><span class="p">))</span>
+
+    <span class="nd">@halfperiod</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">halfperiod</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">write_raw</span><span class="p">(</span><span class="n">_VAR_SQ_HALFPERIOD</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">value</span><span class="p">))</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">idq_amplitude</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DQPair</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Current perturbation amplitude (Amps).&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="n">DQPair</span><span class="p">(</span>
+            <span class="n">d</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_q15</span><span class="p">(</span><span class="n">_VAR_SQ_IDQ_D</span><span class="p">,</span> <span class="n">_FS_CURRENT</span><span class="p">),</span>
+            <span class="n">q</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_q15</span><span class="p">(</span><span class="n">_VAR_SQ_IDQ_Q</span><span class="p">,</span> <span class="n">_FS_CURRENT</span><span class="p">),</span>
+        <span class="p">)</span>
+
+    <span class="nd">@idq_amplitude</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">idq_amplitude</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">DQPair</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">write_q15</span><span class="p">(</span><span class="n">_VAR_SQ_IDQ_D</span><span class="p">,</span> <span class="n">value</span><span class="o">.</span><span class="n">d</span><span class="p">,</span> <span class="n">_FS_CURRENT</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">write_q15</span><span class="p">(</span><span class="n">_VAR_SQ_IDQ_Q</span><span class="p">,</span> <span class="n">value</span><span class="o">.</span><span class="n">q</span><span class="p">,</span> <span class="n">_FS_CURRENT</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">velocity_amplitude</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Velocity perturbation amplitude (RPM).&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_q15</span><span class="p">(</span><span class="n">_VAR_SQ_VEL_ELEC</span><span class="p">,</span> <span class="n">_FS_VELOCITY</span><span class="p">)</span>
+
+    <span class="nd">@velocity_amplitude</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">velocity_amplitude</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">write_q15</span><span class="p">(</span><span class="n">_VAR_SQ_VEL_ELEC</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="n">_FS_VELOCITY</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">vdq_amplitude</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DQPair</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Voltage perturbation amplitude (Volts).&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="n">DQPair</span><span class="p">(</span>
+            <span class="n">d</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_q15</span><span class="p">(</span><span class="n">_VAR_SQ_VDQ_D</span><span class="p">,</span> <span class="n">_FS_VOLTAGE</span><span class="p">),</span>
+            <span class="n">q</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_q15</span><span class="p">(</span><span class="n">_VAR_SQ_VDQ_Q</span><span class="p">,</span> <span class="n">_FS_VOLTAGE</span><span class="p">),</span>
+        <span class="p">)</span>
+
+    <span class="nd">@vdq_amplitude</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">vdq_amplitude</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">DQPair</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">write_q15</span><span class="p">(</span><span class="n">_VAR_SQ_VDQ_D</span><span class="p">,</span> <span class="n">value</span><span class="o">.</span><span class="n">d</span><span class="p">,</span> <span class="n">_FS_VOLTAGE</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">write_q15</span><span class="p">(</span><span class="n">_VAR_SQ_VDQ_Q</span><span class="p">,</span> <span class="n">value</span><span class="o">.</span><span class="n">q</span><span class="p">,</span> <span class="n">_FS_VOLTAGE</span><span class="p">)</span></div>
+
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">_AsymmetricPhase</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Configuration for one phase of an asymmetric perturbation waveform.&quot;&quot;&quot;</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">conn</span><span class="p">:</span> <span class="n">Connection</span><span class="p">,</span> <span class="n">phase</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span> <span class="o">=</span> <span class="n">conn</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_phase</span> <span class="o">=</span> <span class="n">phase</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">duration</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Phase duration in PWM/ISR cycles.&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_raw</span><span class="p">(</span><span class="n">_ap_phase_var</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_phase</span><span class="p">,</span> <span class="s2">&quot;duration&quot;</span><span class="p">)))</span>
+
+    <span class="nd">@duration</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">duration</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">write_raw</span><span class="p">(</span><span class="n">_ap_phase_var</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_phase</span><span class="p">,</span> <span class="s2">&quot;duration&quot;</span><span class="p">),</span> <span class="nb">int</span><span class="p">(</span><span class="n">value</span><span class="p">))</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">idq_amplitude</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DQPair</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Current perturbation amplitude for this phase (Amps).&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="n">DQPair</span><span class="p">(</span>
+            <span class="n">d</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_q15</span><span class="p">(</span>
+                <span class="n">_ap_phase_var</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_phase</span><span class="p">,</span> <span class="s2">&quot;idq.d&quot;</span><span class="p">),</span> <span class="n">_FS_CURRENT</span><span class="p">,</span>
+            <span class="p">),</span>
+            <span class="n">q</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_q15</span><span class="p">(</span>
+                <span class="n">_ap_phase_var</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_phase</span><span class="p">,</span> <span class="s2">&quot;idq.q&quot;</span><span class="p">),</span> <span class="n">_FS_CURRENT</span><span class="p">,</span>
+            <span class="p">),</span>
+        <span class="p">)</span>
+
+    <span class="nd">@idq_amplitude</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">idq_amplitude</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">DQPair</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">write_q15</span><span class="p">(</span>
+            <span class="n">_ap_phase_var</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_phase</span><span class="p">,</span> <span class="s2">&quot;idq.d&quot;</span><span class="p">),</span> <span class="n">value</span><span class="o">.</span><span class="n">d</span><span class="p">,</span> <span class="n">_FS_CURRENT</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">write_q15</span><span class="p">(</span>
+            <span class="n">_ap_phase_var</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_phase</span><span class="p">,</span> <span class="s2">&quot;idq.q&quot;</span><span class="p">),</span> <span class="n">value</span><span class="o">.</span><span class="n">q</span><span class="p">,</span> <span class="n">_FS_CURRENT</span><span class="p">,</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">velocity_amplitude</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Velocity perturbation amplitude for this phase (RPM).&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_q15</span><span class="p">(</span>
+            <span class="n">_ap_phase_var</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_phase</span><span class="p">,</span> <span class="s2">&quot;velocity.electrical&quot;</span><span class="p">),</span> <span class="n">_FS_VELOCITY</span><span class="p">,</span>
+        <span class="p">)</span>
+
+    <span class="nd">@velocity_amplitude</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">velocity_amplitude</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">write_q15</span><span class="p">(</span>
+            <span class="n">_ap_phase_var</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_phase</span><span class="p">,</span> <span class="s2">&quot;velocity.electrical&quot;</span><span class="p">),</span> <span class="n">value</span><span class="p">,</span> <span class="n">_FS_VELOCITY</span><span class="p">,</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">vdq_amplitude</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DQPair</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Voltage perturbation amplitude for this phase (Volts).&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="n">DQPair</span><span class="p">(</span>
+            <span class="n">d</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_q15</span><span class="p">(</span>
+                <span class="n">_ap_phase_var</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_phase</span><span class="p">,</span> <span class="s2">&quot;vdq.d&quot;</span><span class="p">),</span> <span class="n">_FS_VOLTAGE</span><span class="p">,</span>
+            <span class="p">),</span>
+            <span class="n">q</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_q15</span><span class="p">(</span>
+                <span class="n">_ap_phase_var</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_phase</span><span class="p">,</span> <span class="s2">&quot;vdq.q&quot;</span><span class="p">),</span> <span class="n">_FS_VOLTAGE</span><span class="p">,</span>
+            <span class="p">),</span>
+        <span class="p">)</span>
+
+    <span class="nd">@vdq_amplitude</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">vdq_amplitude</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">DQPair</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">write_q15</span><span class="p">(</span>
+            <span class="n">_ap_phase_var</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_phase</span><span class="p">,</span> <span class="s2">&quot;vdq.d&quot;</span><span class="p">),</span> <span class="n">value</span><span class="o">.</span><span class="n">d</span><span class="p">,</span> <span class="n">_FS_VOLTAGE</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">write_q15</span><span class="p">(</span>
+            <span class="n">_ap_phase_var</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_phase</span><span class="p">,</span> <span class="s2">&quot;vdq.q&quot;</span><span class="p">),</span> <span class="n">value</span><span class="o">.</span><span class="n">q</span><span class="p">,</span> <span class="n">_FS_VOLTAGE</span><span class="p">,</span>
+        <span class="p">)</span>
+
+
+<div class="viewcode-block" id="AsymmetricPerturbation">
+<a class="viewcode-back" href="../../api/test_harness.html#pymcaf.test_harness.AsymmetricPerturbation">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">AsymmetricPerturbation</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Asymmetric pulse waveform perturbation control (MCAF R7+).</span>
+
+<span class="sd">    Access via :attr:`TestHarness.asymmetric`.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">conn</span><span class="p">:</span> <span class="n">Connection</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span> <span class="o">=</span> <span class="n">conn</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_phases</span> <span class="o">=</span> <span class="p">[</span><span class="n">_AsymmetricPhase</span><span class="p">(</span><span class="n">conn</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">_AsymmetricPhase</span><span class="p">(</span><span class="n">conn</span><span class="p">,</span> <span class="mi">1</span><span class="p">)]</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">active</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Whether the asymmetric perturbation is running.&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_raw</span><span class="p">(</span><span class="n">_VAR_AP_ENABLE</span><span class="p">))</span> <span class="o">!=</span> <span class="mi">0</span>
+
+<div class="viewcode-block" id="AsymmetricPerturbation.start">
+<a class="viewcode-back" href="../../api/test_harness.html#pymcaf.test_harness.AsymmetricPerturbation.start">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">start</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Start the asymmetric perturbation.&quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">write_raw</span><span class="p">(</span><span class="n">_VAR_AP_ENABLE</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Asymmetric perturbation started&quot;</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="AsymmetricPerturbation.stop">
+<a class="viewcode-back" href="../../api/test_harness.html#pymcaf.test_harness.AsymmetricPerturbation.stop">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">stop</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Stop the asymmetric perturbation.&quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">write_raw</span><span class="p">(</span><span class="n">_VAR_AP_ENABLE</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Asymmetric perturbation stopped&quot;</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="AsymmetricPerturbation.phase">
+<a class="viewcode-back" href="../../api/test_harness.html#pymcaf.test_harness.AsymmetricPerturbation.phase">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">phase</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">k</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">_AsymmetricPhase</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Get configuration for phase *k* (0 or 1).</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            k: Phase index (0 or 1).</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="n">k</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Phase index must be 0 or 1, got </span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_phases</span><span class="p">[</span><span class="n">k</span><span class="p">]</span></div>
+
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">autobalance_ratio</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Autobalance ratio (Q16 stored, returned as float 0.0-1.0).&quot;&quot;&quot;</span>
+        <span class="n">raw</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_raw</span><span class="p">(</span><span class="n">_VAR_AP_AUTOBALANCE</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">raw</span> <span class="o">/</span> <span class="mf">65536.0</span>
+
+    <span class="nd">@autobalance_ratio</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">autobalance_ratio</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">write_raw</span><span class="p">(</span><span class="n">_VAR_AP_AUTOBALANCE</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">value</span> <span class="o">*</span> <span class="mi">65536</span><span class="p">))</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">step_count</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Number of times to step the current per phase.&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_raw</span><span class="p">(</span><span class="n">_VAR_AP_STEP_COUNT</span><span class="p">))</span>
+
+    <span class="nd">@step_count</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">step_count</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">write_raw</span><span class="p">(</span><span class="n">_VAR_AP_STEP_COUNT</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">value</span><span class="p">))</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">step_idq</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DQPair</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Current step size per iteration (Amps).&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="n">DQPair</span><span class="p">(</span>
+            <span class="n">d</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_q15</span><span class="p">(</span><span class="n">_VAR_AP_STEP_IDQ_D</span><span class="p">,</span> <span class="n">_FS_CURRENT</span><span class="p">),</span>
+            <span class="n">q</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_q15</span><span class="p">(</span><span class="n">_VAR_AP_STEP_IDQ_Q</span><span class="p">,</span> <span class="n">_FS_CURRENT</span><span class="p">),</span>
+        <span class="p">)</span>
+
+    <span class="nd">@step_idq</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">step_idq</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">DQPair</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">write_q15</span><span class="p">(</span><span class="n">_VAR_AP_STEP_IDQ_D</span><span class="p">,</span> <span class="n">value</span><span class="o">.</span><span class="n">d</span><span class="p">,</span> <span class="n">_FS_CURRENT</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">write_q15</span><span class="p">(</span><span class="n">_VAR_AP_STEP_IDQ_Q</span><span class="p">,</span> <span class="n">value</span><span class="o">.</span><span class="n">q</span><span class="p">,</span> <span class="n">_FS_CURRENT</span><span class="p">)</span></div>
+
+
+
+<span class="c1"># ── Main TestHarness class ───────────────────────────────────────────</span>
+
+
+<div class="viewcode-block" id="TestHarness">
+<a class="viewcode-back" href="../../api/test_harness.html#pymcaf.test_harness.TestHarness">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">TestHarness</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Interface to the MCAF runtime test harness.</span>
+
+<span class="sd">    Provides guard management, operating mode control, override flags,</span>
+<span class="sd">    forced state transitions, and perturbation signal configuration.</span>
+
+<span class="sd">    Instantiated automatically by :attr:`pymcaf.Connection.test_harness`.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">conn</span><span class="p">:</span> <span class="n">Connection</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span> <span class="o">=</span> <span class="n">conn</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_guard_thread</span><span class="p">:</span> <span class="n">threading</span><span class="o">.</span><span class="n">Thread</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_guard_stop_event</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Event</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_guard_active</span> <span class="o">=</span> <span class="kc">False</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">sqwave</span> <span class="o">=</span> <span class="n">SquareWavePerturbation</span><span class="p">(</span><span class="n">conn</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">asymmetric</span> <span class="o">=</span> <span class="n">AsymmetricPerturbation</span><span class="p">(</span><span class="n">conn</span><span class="p">)</span>
+
+    <span class="c1"># ── Guard management ──────────────────────────────────────────────</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">guard_active</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Whether the test harness guard is currently enabled.&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_guard_active</span>
+
+<div class="viewcode-block" id="TestHarness.enable_guard">
+<a class="viewcode-back" href="../../api/test_harness.html#pymcaf.test_harness.TestHarness.enable_guard">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">enable_guard</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Activate the test harness guard and start timeout refresh.</span>
+
+<span class="sd">        Sets ``systemData.testing.guard.key = 0xD1A6`` and periodically</span>
+<span class="sd">        refreshes the timeout counter to prevent automatic guard expiry.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_guard_active</span><span class="p">:</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">&quot;Guard already active&quot;</span><span class="p">)</span>
+            <span class="k">return</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">write_raw</span><span class="p">(</span><span class="n">_VAR_GUARD_KEY</span><span class="p">,</span> <span class="n">GUARD_KEY_VALID</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">write_raw</span><span class="p">(</span><span class="n">_VAR_GUARD_TIMEOUT</span><span class="p">,</span> <span class="n">GUARD_TIMEOUT_MAX</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_guard_active</span> <span class="o">=</span> <span class="kc">True</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">_guard_stop_event</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_guard_thread</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span>
+            <span class="n">target</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_guard_refresh_loop</span><span class="p">,</span>
+            <span class="n">name</span><span class="o">=</span><span class="s2">&quot;pymcaf-guard-refresh&quot;</span><span class="p">,</span>
+            <span class="n">daemon</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_guard_thread</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Test harness guard enabled&quot;</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="TestHarness.disable_guard">
+<a class="viewcode-back" href="../../api/test_harness.html#pymcaf.test_harness.TestHarness.disable_guard">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">disable_guard</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Deactivate the test harness guard and stop the refresh thread.&quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_guard_active</span><span class="p">:</span>
+            <span class="k">return</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">_guard_stop_event</span><span class="o">.</span><span class="n">set</span><span class="p">()</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_guard_thread</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_guard_thread</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="mf">3.0</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_guard_thread</span> <span class="o">=</span> <span class="kc">None</span>
+
+        <span class="k">try</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">write_raw</span><span class="p">(</span><span class="n">_VAR_GUARD_KEY</span><span class="p">,</span> <span class="n">GUARD_KEY_RESET</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">&quot;Failed to reset guard key&quot;</span><span class="p">,</span> <span class="n">exc_info</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">_guard_active</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Test harness guard disabled&quot;</span><span class="p">)</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_guard_refresh_loop</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">while</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_guard_stop_event</span><span class="o">.</span><span class="n">wait</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="n">_GUARD_REFRESH_INTERVAL_S</span><span class="p">):</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">write_raw</span><span class="p">(</span><span class="n">_VAR_GUARD_TIMEOUT</span><span class="p">,</span> <span class="n">GUARD_TIMEOUT_MAX</span><span class="p">)</span>
+            <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+                <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">&quot;Guard timeout refresh failed&quot;</span><span class="p">,</span> <span class="n">exc_info</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+    <span class="c1"># ── Operating mode ────────────────────────────────────────────────</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">operating_mode</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">OperatingMode</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Current test harness operating mode.&quot;&quot;&quot;</span>
+        <span class="n">value</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_raw</span><span class="p">(</span><span class="n">_VAR_OPERATING_MODE</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">OperatingMode</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">value</span><span class="p">))</span>
+
+    <span class="nd">@operating_mode</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">operating_mode</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">mode</span><span class="p">:</span> <span class="n">OperatingMode</span> <span class="o">|</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">write_raw</span><span class="p">(</span><span class="n">_VAR_OPERATING_MODE</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">mode</span><span class="p">))</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Operating mode set to </span><span class="si">%s</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">OperatingMode</span><span class="p">(</span><span class="n">mode</span><span class="p">)</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+
+    <span class="c1"># ── Override flags ────────────────────────────────────────────────</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">overrides</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Raw override bitfield value.&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_raw</span><span class="p">(</span><span class="n">_VAR_OVERRIDES</span><span class="p">))</span>
+
+    <span class="nd">@overrides</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">overrides</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">flags</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">write_raw</span><span class="p">(</span><span class="n">_VAR_OVERRIDES</span><span class="p">,</span> <span class="n">flags</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">&quot;Overrides set to 0x</span><span class="si">%04X</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">flags</span><span class="p">)</span>
+
+<div class="viewcode-block" id="TestHarness.set_override_flags">
+<a class="viewcode-back" href="../../api/test_harness.html#pymcaf.test_harness.TestHarness.set_override_flags">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">set_override_flags</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Set individual override flags by name.</span>
+
+<span class="sd">        Keyword arguments correspond to :class:`~pymcaf.constants.OverrideFlag`</span>
+<span class="sd">        member names in lowercase:</span>
+
+<span class="sd">        - ``velocity_command``</span>
+<span class="sd">        - ``commutation``</span>
+<span class="sd">        - ``dc_link_compensation``</span>
+<span class="sd">        - ``stall_detection``</span>
+<span class="sd">        - ``startup_pause``</span>
+<span class="sd">        - ``flux_control``</span>
+<span class="sd">        - ``zero_sequence_modulation``</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">flag_map</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s2">&quot;velocity_command&quot;</span><span class="p">:</span> <span class="n">OverrideFlag</span><span class="o">.</span><span class="n">VELOCITY_COMMAND</span><span class="p">,</span>
+            <span class="s2">&quot;commutation&quot;</span><span class="p">:</span> <span class="n">OverrideFlag</span><span class="o">.</span><span class="n">COMMUTATION</span><span class="p">,</span>
+            <span class="s2">&quot;dc_link_compensation&quot;</span><span class="p">:</span> <span class="n">OverrideFlag</span><span class="o">.</span><span class="n">DC_LINK_COMPENSATION</span><span class="p">,</span>
+            <span class="s2">&quot;stall_detection&quot;</span><span class="p">:</span> <span class="n">OverrideFlag</span><span class="o">.</span><span class="n">STALL_DETECTION</span><span class="p">,</span>
+            <span class="s2">&quot;startup_pause&quot;</span><span class="p">:</span> <span class="n">OverrideFlag</span><span class="o">.</span><span class="n">STARTUP_PAUSE</span><span class="p">,</span>
+            <span class="s2">&quot;flux_control&quot;</span><span class="p">:</span> <span class="n">OverrideFlag</span><span class="o">.</span><span class="n">FLUX_CONTROL</span><span class="p">,</span>
+            <span class="s2">&quot;zero_sequence_modulation&quot;</span><span class="p">:</span> <span class="n">OverrideFlag</span><span class="o">.</span><span class="n">ZERO_SEQUENCE_MODULATION</span><span class="p">,</span>
+        <span class="p">}</span>
+
+        <span class="n">current</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">overrides</span>
+        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">enabled</span> <span class="ow">in</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">flag_map</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">&quot;Unknown override flag: </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2">. &quot;</span>
+                    <span class="sa">f</span><span class="s2">&quot;Valid flags: </span><span class="si">{</span><span class="nb">list</span><span class="p">(</span><span class="n">flag_map</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span><span class="si">}</span><span class="s2">&quot;</span>
+                <span class="p">)</span>
+            <span class="k">if</span> <span class="n">enabled</span><span class="p">:</span>
+                <span class="n">current</span> <span class="o">|=</span> <span class="n">flag_map</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">current</span> <span class="o">&amp;=</span> <span class="o">~</span><span class="n">flag_map</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">overrides</span> <span class="o">=</span> <span class="n">current</span></div>
+
+
+    <span class="c1"># ── State transitions ─────────────────────────────────────────────</span>
+
+<div class="viewcode-block" id="TestHarness.force_state">
+<a class="viewcode-back" href="../../api/test_harness.html#pymcaf.test_harness.TestHarness.force_state">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">force_state</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">transition</span><span class="p">:</span> <span class="n">ForceState</span> <span class="o">|</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Force a state machine transition.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            transition: One of the :class:`~pymcaf.constants.ForceState` values.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">write_raw</span><span class="p">(</span><span class="n">_VAR_FORCE_STATE</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">transition</span><span class="p">))</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Forced state transition: </span><span class="si">%s</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">ForceState</span><span class="p">(</span><span class="n">transition</span><span class="p">)</span><span class="o">.</span><span class="n">name</span><span class="p">)</span></div>
+
+
+    <span class="c1"># ── Commutation override ──────────────────────────────────────────</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">override_omega_electrical</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Commutation override frequency (raw int16 dtheta/dt counts).</span>
+
+<span class="sd">        Note: this has different scaling than ``motor.omegaElectrical``.</span>
+<span class="sd">        With N=1 k=1 at 20 kHz ISR, 1 count = ~0.305 Hz electrical.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_raw</span><span class="p">(</span><span class="n">_VAR_OVERRIDE_OMEGA</span><span class="p">))</span>
+
+    <span class="nd">@override_omega_electrical</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">override_omega_electrical</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">write_raw</span><span class="p">(</span><span class="n">_VAR_OVERRIDE_OMEGA</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">value</span><span class="p">))</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">commutation_on_off_max_count</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;On-off commutation period N-1 (MCAF R4+).&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_raw</span><span class="p">(</span><span class="n">_VAR_OVERRIDE_COMM_MAX</span><span class="p">))</span>
+
+    <span class="nd">@commutation_on_off_max_count</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">commutation_on_off_max_count</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">write_raw</span><span class="p">(</span><span class="n">_VAR_OVERRIDE_COMM_MAX</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">value</span><span class="p">))</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">commutation_on_off_threshold</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;On-off commutation active cycles k (MCAF R4+).&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_raw</span><span class="p">(</span><span class="n">_VAR_OVERRIDE_COMM_THRESH</span><span class="p">))</span>
+
+    <span class="nd">@commutation_on_off_threshold</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">commutation_on_off_threshold</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">write_raw</span><span class="p">(</span><span class="n">_VAR_OVERRIDE_COMM_THRESH</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">value</span><span class="p">))</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">override_zsm_offset</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Zero-sequence modulation override offset (raw counts).&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_raw</span><span class="p">(</span><span class="n">_VAR_OVERRIDE_ZSM_OFFSET</span><span class="p">))</span>
+
+    <span class="nd">@override_zsm_offset</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">override_zsm_offset</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">write_raw</span><span class="p">(</span><span class="n">_VAR_OVERRIDE_ZSM_OFFSET</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">value</span><span class="p">))</span>
+
+    <span class="c1"># ── Documented mode entry/exit procedures ─────────────────────────</span>
+
+<div class="viewcode-block" id="TestHarness.enter_current_mode">
+<a class="viewcode-back" href="../../api/test_harness.html#pymcaf.test_harness.TestHarness.enter_current_mode">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">enter_current_mode</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Enter OM_FORCE_CURRENT mode safely.</span>
+
+<span class="sd">        Follows MCAF section 4.5.15.2:</span>
+<span class="sd">          1. Enable guard</span>
+<span class="sd">          2. Set operatingMode = OM_DISABLED</span>
+<span class="sd">          3. Zero dq current commands</span>
+<span class="sd">          4. Set operatingMode = OM_FORCE_CURRENT</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">enable_guard</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">operating_mode</span> <span class="o">=</span> <span class="n">OperatingMode</span><span class="o">.</span><span class="n">DISABLED</span>
+        <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.05</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">write_raw</span><span class="p">(</span><span class="n">_VAR_IDQCMDRAW_D</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">write_raw</span><span class="p">(</span><span class="n">_VAR_IDQCMDRAW_Q</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">operating_mode</span> <span class="o">=</span> <span class="n">OperatingMode</span><span class="o">.</span><span class="n">FORCE_CURRENT</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Entered current test mode (OM_FORCE_CURRENT)&quot;</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="TestHarness.enter_force_voltage_mode">
+<a class="viewcode-back" href="../../api/test_harness.html#pymcaf.test_harness.TestHarness.enter_force_voltage_mode">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">enter_force_voltage_mode</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Enter OM_FORCE_VOLTAGE_DQ mode.</span>
+
+<span class="sd">        Follows MCAF section 4.5.15.1:</span>
+<span class="sd">          1. Enable guard</span>
+<span class="sd">          2. Set operatingMode = OM_DISABLED</span>
+<span class="sd">          3. Set commutation override</span>
+<span class="sd">          4. Set operatingMode = OM_FORCE_VOLTAGE_DQ</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">enable_guard</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">operating_mode</span> <span class="o">=</span> <span class="n">OperatingMode</span><span class="o">.</span><span class="n">DISABLED</span>
+        <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.05</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">set_override_flags</span><span class="p">(</span><span class="n">commutation</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">operating_mode</span> <span class="o">=</span> <span class="n">OperatingMode</span><span class="o">.</span><span class="n">FORCE_VOLTAGE_DQ</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Entered force voltage DQ mode&quot;</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="TestHarness.enter_velocity_override_mode">
+<a class="viewcode-back" href="../../api/test_harness.html#pymcaf.test_harness.TestHarness.enter_velocity_override_mode">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">enter_velocity_override_mode</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Enter normal mode with velocity command override.</span>
+
+<span class="sd">        Follows MCAF section 4.5.15.3:</span>
+<span class="sd">          1. Enable guard</span>
+<span class="sd">          2. Set velocity command override flag</span>
+<span class="sd">          3. Force motor to RUN state</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">enable_guard</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">set_override_flags</span><span class="p">(</span><span class="n">velocity_command</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">force_state</span><span class="p">(</span><span class="n">ForceState</span><span class="o">.</span><span class="n">RUN</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Entered velocity override mode (forced RUN)&quot;</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="TestHarness.exit_to_normal">
+<a class="viewcode-back" href="../../api/test_harness.html#pymcaf.test_harness.TestHarness.exit_to_normal">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">exit_to_normal</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Return to normal operation safely.</span>
+
+<span class="sd">        Steps:</span>
+<span class="sd">          1. Stop any active perturbation</span>
+<span class="sd">          2. Clear overrides</span>
+<span class="sd">          3. Set operatingMode = OM_NORMAL</span>
+<span class="sd">          4. Force state to STOP</span>
+<span class="sd">          5. Disable guard</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">sqwave</span><span class="o">.</span><span class="n">stop</span><span class="p">()</span>
+        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+            <span class="k">pass</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">asymmetric</span><span class="o">.</span><span class="n">stop</span><span class="p">()</span>
+        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+            <span class="k">pass</span>
+
+        <span class="k">try</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">overrides</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+            <span class="k">pass</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">operating_mode</span> <span class="o">=</span> <span class="n">OperatingMode</span><span class="o">.</span><span class="n">NORMAL</span>
+        <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.05</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">force_state</span><span class="p">(</span><span class="n">ForceState</span><span class="o">.</span><span class="n">STOP</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">disable_guard</span><span class="p">()</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Exited test mode, returned to OM_NORMAL&quot;</span><span class="p">)</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;TestHarness(guard_active=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_guard_active</span><span class="si">}</span><span class="s2">)&quot;</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024-2026, Microchip Technology, Inc..</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

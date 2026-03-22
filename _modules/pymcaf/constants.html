@@ -1,0 +1,184 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pymcaf.constants &mdash; pymcaf 0.1.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+
+  
+    <link rel="canonical" href="https://gmrozek-mchp.github.io/pymcaf/_modules/pymcaf/constants.html" />
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=01f34227"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            pymcaf
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../quickstart.html">Quick Start</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../guide/index.html">User Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../api/index.html">API Reference</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">pymcaf</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">pymcaf.constants</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for pymcaf.constants</h1><div class="highlight"><pre>
+<span></span><span class="sd">&quot;&quot;&quot;MCAF firmware constants and enumerations.</span>
+
+<span class="sd">Defines the protocol-level constants for the MCAF test harness,</span>
+<span class="sd">operating modes, state transitions, and override flags.</span>
+
+<span class="sd">Reference: https://microchiptech.github.io/mcaf-doc/9.0.1/components/testharness.html</span>
+<span class="sd">&quot;&quot;&quot;</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">enum</span><span class="w"> </span><span class="kn">import</span> <span class="n">IntEnum</span>
+
+<span class="c1"># ── Guard key ─────────────────────────────────────────────────────────</span>
+
+<span class="n">GUARD_KEY_VALID</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mh">0xD1A6</span>
+<span class="sd">&quot;&quot;&quot;Guard key value (``0xD1A6`` = &quot;DIAG&quot;) that enables test harness features.&quot;&quot;&quot;</span>
+
+<span class="n">GUARD_KEY_RESET</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mh">0x0000</span>
+<span class="sd">&quot;&quot;&quot;Guard key value written to disable test harness features.&quot;&quot;&quot;</span>
+
+<span class="n">GUARD_TIMEOUT_MAX</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mh">0xFFFF</span>
+<span class="sd">&quot;&quot;&quot;Maximum guard timeout (65535 ISR cycles, ~3.3 s at 20 kHz).&quot;&quot;&quot;</span>
+
+
+<span class="c1"># ── Enumerations ──────────────────────────────────────────────────────</span>
+
+<div class="viewcode-block" id="OperatingMode">
+<a class="viewcode-back" href="../../api/constants.html#pymcaf.constants.OperatingMode">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">OperatingMode</span><span class="p">(</span><span class="n">IntEnum</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;MCAF test harness operating modes (motor.testing.operatingMode).</span>
+
+<span class="sd">    From test_harness.h: MCAF_OPERATING_MODE enum.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+
+    <span class="n">DISABLED</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">FORCE_VOLTAGE_DQ</span> <span class="o">=</span> <span class="mi">1</span>
+    <span class="n">FORCE_CURRENT</span> <span class="o">=</span> <span class="mi">2</span>
+    <span class="n">NORMAL</span> <span class="o">=</span> <span class="mi">3</span></div>
+
+
+
+<div class="viewcode-block" id="ForceState">
+<a class="viewcode-back" href="../../api/constants.html#pymcaf.constants.ForceState">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ForceState</span><span class="p">(</span><span class="n">IntEnum</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Forced state transitions (motor.testing.forceStateChange).&quot;&quot;&quot;</span>
+
+    <span class="n">NONE</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">RUN</span> <span class="o">=</span> <span class="mi">1</span>
+    <span class="n">STOP</span> <span class="o">=</span> <span class="mi">2</span>
+    <span class="n">STOP_NOW</span> <span class="o">=</span> <span class="mi">3</span></div>
+
+
+
+<div class="viewcode-block" id="OverrideFlag">
+<a class="viewcode-back" href="../../api/constants.html#pymcaf.constants.OverrideFlag">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">OverrideFlag</span><span class="p">(</span><span class="n">IntEnum</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Override bitfield positions in motor.testing.overrides.&quot;&quot;&quot;</span>
+
+    <span class="n">VELOCITY_COMMAND</span> <span class="o">=</span> <span class="mh">0x0001</span>
+    <span class="n">COMMUTATION</span> <span class="o">=</span> <span class="mh">0x0002</span>
+    <span class="n">DC_LINK_COMPENSATION</span> <span class="o">=</span> <span class="mh">0x0004</span>
+    <span class="n">STALL_DETECTION</span> <span class="o">=</span> <span class="mh">0x0008</span>
+    <span class="n">STARTUP_PAUSE</span> <span class="o">=</span> <span class="mh">0x0010</span>
+    <span class="n">FLUX_CONTROL</span> <span class="o">=</span> <span class="mh">0x0020</span>
+    <span class="n">ZERO_SEQUENCE_MODULATION</span> <span class="o">=</span> <span class="mh">0x0040</span></div>
+
+
+
+<span class="c1"># ── Motor state machine ──────────────────────────────────────────────</span>
+
+<span class="n">MOTOR_STATES</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="mi">0</span><span class="p">:</span> <span class="s2">&quot;RESTART&quot;</span><span class="p">,</span>
+    <span class="mi">1</span><span class="p">:</span> <span class="s2">&quot;STOPPED&quot;</span><span class="p">,</span>
+    <span class="mi">2</span><span class="p">:</span> <span class="s2">&quot;STARTING&quot;</span><span class="p">,</span>
+    <span class="mi">3</span><span class="p">:</span> <span class="s2">&quot;RUNNING&quot;</span><span class="p">,</span>
+    <span class="mi">4</span><span class="p">:</span> <span class="s2">&quot;STOPPING&quot;</span><span class="p">,</span>
+    <span class="mi">5</span><span class="p">:</span> <span class="s2">&quot;FAULT&quot;</span><span class="p">,</span>
+    <span class="mi">6</span><span class="p">:</span> <span class="s2">&quot;TEST_DISABLE&quot;</span><span class="p">,</span>
+    <span class="mi">7</span><span class="p">:</span> <span class="s2">&quot;TEST_ENABLE&quot;</span><span class="p">,</span>
+    <span class="mi">8</span><span class="p">:</span> <span class="s2">&quot;TEST_RESTART&quot;</span><span class="p">,</span>
+<span class="p">}</span>
+<span class="sd">&quot;&quot;&quot;Mapping from MCAF motor state machine codes to human-readable names.&quot;&quot;&quot;</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024-2026, Microchip Technology, Inc..</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

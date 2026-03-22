@@ -1,0 +1,338 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Connection &mdash; pymcaf 0.1.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+
+  
+    <link rel="canonical" href="https://gmrozek-mchp.github.io/pymcaf/api/connection.html" />
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=01f34227"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Motor" href="motor.html" />
+    <link rel="prev" title="API Reference" href="index.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            pymcaf
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../quickstart.html">Quick Start</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guide/index.html">User Guide</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">API Reference</a><ul class="current">
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Connection</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#pymcaf.connection.Connection"><code class="docutils literal notranslate"><span class="pre">Connection</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.connection.Connection.backend"><code class="docutils literal notranslate"><span class="pre">Connection.backend</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.connection.Connection.params"><code class="docutils literal notranslate"><span class="pre">Connection.params</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.connection.Connection.motor"><code class="docutils literal notranslate"><span class="pre">Connection.motor</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.connection.Connection.test_harness"><code class="docutils literal notranslate"><span class="pre">Connection.test_harness</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.connection.Connection.read_raw"><code class="docutils literal notranslate"><span class="pre">Connection.read_raw()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.connection.Connection.write_raw"><code class="docutils literal notranslate"><span class="pre">Connection.write_raw()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.connection.Connection.read_q15"><code class="docutils literal notranslate"><span class="pre">Connection.read_q15()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.connection.Connection.write_q15"><code class="docutils literal notranslate"><span class="pre">Connection.write_q15()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.connection.Connection.q15_to_engineering"><code class="docutils literal notranslate"><span class="pre">Connection.q15_to_engineering()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.connection.Connection.engineering_to_q15"><code class="docutils literal notranslate"><span class="pre">Connection.engineering_to_q15()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.connection.Connection.disconnect"><code class="docutils literal notranslate"><span class="pre">Connection.disconnect()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.connection.Connection.via_x2cscope"><code class="docutils literal notranslate"><span class="pre">Connection.via_x2cscope()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="motor.html">Motor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="test_harness.html">Test Harness</a></li>
+<li class="toctree-l2"><a class="reference internal" href="backend.html">Backend</a></li>
+<li class="toctree-l2"><a class="reference internal" href="types.html">Types</a></li>
+<li class="toctree-l2"><a class="reference internal" href="constants.html">Constants</a></li>
+<li class="toctree-l2"><a class="reference internal" href="parameters.html">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scope.html">Scope</a></li>
+<li class="toctree-l2"><a class="reference internal" href="backends.html">Backends</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">pymcaf</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">API Reference</a></li>
+      <li class="breadcrumb-item active">Connection</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/api/connection.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="module-pymcaf.connection">
+<span id="connection"></span><h1>Connection<a class="headerlink" href="#module-pymcaf.connection" title="Link to this heading"></a></h1>
+<p>High-level connection to an MCAF motor controller.</p>
+<p>Wraps a <a class="reference internal" href="backend.html#pymcaf.backend.Backend" title="pymcaf.backend.Backend"><code class="xref py py-class docutils literal notranslate"><span class="pre">Backend</span></code></a> with optional
+<a class="reference internal" href="parameters.html#pymcaf.parameters.ParameterDB" title="pymcaf.parameters.ParameterDB"><code class="xref py py-class docutils literal notranslate"><span class="pre">ParameterDB</span></code></a> to provide engineering-unit
+read/write methods that abstract away Q-format conversion.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="pymcaf.connection.Connection">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pymcaf.connection.</span></span><span class="sig-name descname"><span class="pre">Connection</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">backend</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parameters_json</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pymcaf/connection.html#Connection"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pymcaf.connection.Connection" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/library/functions.html#object" title="(in Python v3.14)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>Connection to an MCAF-based motor controller.</p>
+<p>Provides raw and engineering-unit access to firmware variables,
+plus oscilloscope data capture via the <code class="xref py py-attr docutils literal notranslate"><span class="pre">scope</span></code> attribute.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>backend</strong> (<a class="reference internal" href="backend.html#pymcaf.backend.Backend" title="pymcaf.backend.Backend"><em>Backend</em></a>) – Board communication backend.</p></li>
+<li><p><strong>parameters_json</strong> (<a class="reference external" href="https://docs.python.org/3/library/stdtypes.html#str" title="(in Python v3.14)"><em>str</em></a><em> | </em><em>None</em>) – Optional path to motorBench parameters.json
+for Q-format unit conversion.</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.connection.Connection.backend">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">backend</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="backend.html#pymcaf.backend.Backend" title="pymcaf.backend.Backend"><span class="pre">Backend</span></a></span><a class="headerlink" href="#pymcaf.connection.Connection.backend" title="Link to this definition"></a></dt>
+<dd><p>The underlying board communication backend.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.connection.Connection.params">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">params</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="parameters.html#pymcaf.parameters.ParameterDB" title="pymcaf.parameters.ParameterDB"><span class="pre">ParameterDB</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/constants.html#None" title="(in Python v3.14)"><span class="pre">None</span></a></span><a class="headerlink" href="#pymcaf.connection.Connection.params" title="Link to this definition"></a></dt>
+<dd><p>The parameter database, or None if not loaded.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.connection.Connection.motor">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">motor</span></span><a class="headerlink" href="#pymcaf.connection.Connection.motor" title="Link to this definition"></a></dt>
+<dd><p>Typed access to motor control variables.</p>
+<p>Returns a <a class="reference internal" href="motor.html#pymcaf.motor.Motor" title="pymcaf.motor.Motor"><code class="xref py py-class docutils literal notranslate"><span class="pre">Motor</span></code></a> instance providing
+property-based read/write of currents, voltages, velocities,
+duty cycles, and PI gains in engineering units.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.connection.Connection.test_harness">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">test_harness</span></span><a class="headerlink" href="#pymcaf.connection.Connection.test_harness" title="Link to this definition"></a></dt>
+<dd><p>Test harness interface.</p>
+<p>Returns a <a class="reference internal" href="test_harness.html#pymcaf.test_harness.TestHarness" title="pymcaf.test_harness.TestHarness"><code class="xref py py-class docutils literal notranslate"><span class="pre">TestHarness</span></code></a> instance
+providing guard management, operating mode control, override
+flags, state transitions, and perturbation configuration.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pymcaf.connection.Connection.read_raw">
+<span class="sig-name descname"><span class="pre">read_raw</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pymcaf/connection.html#Connection.read_raw"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pymcaf.connection.Connection.read_raw" title="Link to this definition"></a></dt>
+<dd><p>Read the raw value of a firmware variable.</p>
+<p>No unit conversion is applied.  Use this for integers, enums,
+bitfields, and other values that don’t require Q-format scaling.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>name</strong> (<a class="reference external" href="https://docs.python.org/3/library/stdtypes.html#str" title="(in Python v3.14)"><em>str</em></a>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/library/functions.html#int" title="(in Python v3.14)">int</a> | <a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)">float</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pymcaf.connection.Connection.write_raw">
+<span class="sig-name descname"><span class="pre">write_raw</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pymcaf/connection.html#Connection.write_raw"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pymcaf.connection.Connection.write_raw" title="Link to this definition"></a></dt>
+<dd><p>Write a raw value to a firmware variable.</p>
+<p>No unit conversion is applied.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>name</strong> (<a class="reference external" href="https://docs.python.org/3/library/stdtypes.html#str" title="(in Python v3.14)"><em>str</em></a>)</p></li>
+<li><p><strong>value</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#int" title="(in Python v3.14)"><em>int</em></a><em> | </em><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pymcaf.connection.Connection.read_q15">
+<span class="sig-name descname"><span class="pre">read_q15</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fullscale_param</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pymcaf/connection.html#Connection.read_q15"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pymcaf.connection.Connection.read_q15" title="Link to this definition"></a></dt>
+<dd><p>Read a Q15-encoded variable and return in engineering units.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>name</strong> (<a class="reference external" href="https://docs.python.org/3/library/stdtypes.html#str" title="(in Python v3.14)"><em>str</em></a>) – Firmware variable name.</p></li>
+<li><p><strong>fullscale_param</strong> (<a class="reference external" href="https://docs.python.org/3/library/stdtypes.html#str" title="(in Python v3.14)"><em>str</em></a>) – Parameter key for the fullscale value
+(e.g. “mcapi.fullscale.current”).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Value in engineering units (Amps, Volts, RPM, etc.).</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)">float</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pymcaf.connection.Connection.write_q15">
+<span class="sig-name descname"><span class="pre">write_q15</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fullscale_param</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pymcaf/connection.html#Connection.write_q15"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pymcaf.connection.Connection.write_q15" title="Link to this definition"></a></dt>
+<dd><p>Convert an engineering value to Q15 counts and write.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>name</strong> (<a class="reference external" href="https://docs.python.org/3/library/stdtypes.html#str" title="(in Python v3.14)"><em>str</em></a>) – Firmware variable name.</p></li>
+<li><p><strong>value</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a>) – Value in engineering units.</p></li>
+<li><p><strong>fullscale_param</strong> (<a class="reference external" href="https://docs.python.org/3/library/stdtypes.html#str" title="(in Python v3.14)"><em>str</em></a>) – Parameter key for the fullscale value.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pymcaf.connection.Connection.q15_to_engineering">
+<span class="sig-name descname"><span class="pre">q15_to_engineering</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">raw</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fullscale_param</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pymcaf/connection.html#Connection.q15_to_engineering"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pymcaf.connection.Connection.q15_to_engineering" title="Link to this definition"></a></dt>
+<dd><p>Convert a raw Q15 value to engineering units without a read.</p>
+<p>Useful for converting scope data after capture.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>raw</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#int" title="(in Python v3.14)"><em>int</em></a><em> | </em><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a>) – Raw Q15 value from firmware.</p></li>
+<li><p><strong>fullscale_param</strong> (<a class="reference external" href="https://docs.python.org/3/library/stdtypes.html#str" title="(in Python v3.14)"><em>str</em></a>) – Parameter key for the fullscale value.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Value in engineering units.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)">float</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pymcaf.connection.Connection.engineering_to_q15">
+<span class="sig-name descname"><span class="pre">engineering_to_q15</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fullscale_param</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pymcaf/connection.html#Connection.engineering_to_q15"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pymcaf.connection.Connection.engineering_to_q15" title="Link to this definition"></a></dt>
+<dd><p>Convert an engineering value to Q15 counts without a write.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>value</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a>) – Value in engineering units.</p></li>
+<li><p><strong>fullscale_param</strong> (<a class="reference external" href="https://docs.python.org/3/library/stdtypes.html#str" title="(in Python v3.14)"><em>str</em></a>) – Parameter key for the fullscale value.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Q15 integer counts.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/library/functions.html#int" title="(in Python v3.14)">int</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pymcaf.connection.Connection.disconnect">
+<span class="sig-name descname"><span class="pre">disconnect</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pymcaf/connection.html#Connection.disconnect"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pymcaf.connection.Connection.disconnect" title="Link to this definition"></a></dt>
+<dd><p>Disconnect from the target and release resources.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pymcaf.connection.Connection.via_x2cscope">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">via_x2cscope</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">port</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">elf_file</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">baud_rate</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">115200</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pymcaf/connection.html#Connection.via_x2cscope"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pymcaf.connection.Connection.via_x2cscope" title="Link to this definition"></a></dt>
+<dd><p>Create a Connection using the pyx2cscope backend.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>port</strong> (<a class="reference external" href="https://docs.python.org/3/library/stdtypes.html#str" title="(in Python v3.14)"><em>str</em></a>) – Serial port (e.g. “/dev/tty.usbmodem1”, “COM3”).</p></li>
+<li><p><strong>elf_file</strong> (<a class="reference external" href="https://docs.python.org/3/library/stdtypes.html#str" title="(in Python v3.14)"><em>str</em></a>) – Path to compiled firmware ELF with debug symbols.</p></li>
+<li><p><strong>baud_rate</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#int" title="(in Python v3.14)"><em>int</em></a>) – UART baud rate (default 115200).</p></li>
+<li><p><strong>**kwargs</strong> – Additional arguments passed to Connection
+(e.g. parameters_json).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#pymcaf.connection.Connection" title="pymcaf.connection.Connection"><em>Connection</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="index.html" class="btn btn-neutral float-left" title="API Reference" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="motor.html" class="btn btn-neutral float-right" title="Motor" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024-2026, Microchip Technology, Inc..</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

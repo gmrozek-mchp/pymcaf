@@ -1,0 +1,204 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pymcaf &mdash; pymcaf 0.1.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+
+  
+    <link rel="canonical" href="https://gmrozek-mchp.github.io/pymcaf/index.html" />
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=01f34227"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Installation" href="installation.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="#" class="icon icon-home">
+            pymcaf
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="quickstart.html">Quick Start</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guide/index.html">User Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api/index.html">API Reference</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="#">pymcaf</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="#" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">pymcaf</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/index.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="pymcaf">
+<h1>pymcaf<a class="headerlink" href="#pymcaf" title="Link to this heading"></a></h1>
+<p><strong>Python SDK for Microchip MCAF motor control firmware.</strong></p>
+<p>pymcaf provides a typed, engineering-unit interface for communicating with
+MCAF-based motor controllers at runtime via
+<a class="reference external" href="https://x2cscope.github.io/pyx2cscope/">pyX2Cscope</a>.
+All public APIs work in real-world units (Amps, Volts, RPM) –
+Q-format conversion is handled internally.</p>
+<section id="features">
+<h2>Features<a class="headerlink" href="#features" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>Motor variables</strong> – read currents, voltages, velocities, duty cycles, and
+PI gains as typed properties in engineering units.</p></li>
+<li><p><strong>Test harness</strong> – guard management, operating mode control, override flags,
+forced state transitions, and perturbation signals.</p></li>
+<li><p><strong>Scope capture</strong> – oscilloscope-style waveform recording from firmware
+variables.</p></li>
+<li><p><strong>Pluggable backends</strong> – ships with a pyX2Cscope backend; implement the
+<code class="xref py py-class docutils literal notranslate"><span class="pre">Backend</span></code> ABC to add your own transport.</p></li>
+<li><p><strong>Standalone</strong> – zero dependencies on higher-level tools; usable as a
+general-purpose MCAF SDK.</p></li>
+</ul>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pymcaf</span><span class="w"> </span><span class="kn">import</span> <span class="n">Connection</span><span class="p">,</span> <span class="n">OperatingMode</span>
+
+<span class="n">conn</span> <span class="o">=</span> <span class="n">Connection</span><span class="o">.</span><span class="n">via_x2cscope</span><span class="p">(</span>
+    <span class="n">port</span><span class="o">=</span><span class="s2">&quot;/dev/tty.usbmodem1&quot;</span><span class="p">,</span>
+    <span class="n">elf_file</span><span class="o">=</span><span class="s2">&quot;firmware.elf&quot;</span><span class="p">,</span>
+    <span class="n">parameters_json</span><span class="o">=</span><span class="s2">&quot;parameters.json&quot;</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="c1"># Read measured q-axis current in Amps</span>
+<span class="n">iq</span> <span class="o">=</span> <span class="n">conn</span><span class="o">.</span><span class="n">motor</span><span class="o">.</span><span class="n">idq</span><span class="o">.</span><span class="n">q</span>
+
+<span class="c1"># Set velocity command in RPM</span>
+<span class="n">conn</span><span class="o">.</span><span class="n">motor</span><span class="o">.</span><span class="n">velocity_cmd</span> <span class="o">=</span> <span class="mf">1000.0</span>
+
+<span class="c1"># Read current-loop PI gains</span>
+<span class="n">kp</span> <span class="o">=</span> <span class="n">conn</span><span class="o">.</span><span class="n">motor</span><span class="o">.</span><span class="n">current_kp_q</span>
+<span class="n">ki</span> <span class="o">=</span> <span class="n">conn</span><span class="o">.</span><span class="n">motor</span><span class="o">.</span><span class="n">current_ki_q</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Kp = </span><span class="si">{</span><span class="n">kp</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> V/A, Ki = </span><span class="si">{</span><span class="n">ki</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> V/A/s&quot;</span><span class="p">)</span>
+
+<span class="n">conn</span><span class="o">.</span><span class="n">disconnect</span><span class="p">()</span>
+</pre></div>
+</div>
+</section>
+<section id="contents">
+<h2>Contents<a class="headerlink" href="#contents" title="Link to this heading"></a></h2>
+<div class="toctree-wrapper compound">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="installation.html#requirements">Requirements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="installation.html#from-pypi">From PyPI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="installation.html#from-source-editable">From source (editable)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="installation.html#optional-build-the-documentation-locally">Optional: build the documentation locally</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="quickstart.html">Quick Start</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="quickstart.html#connecting">Connecting</a></li>
+<li class="toctree-l2"><a class="reference internal" href="quickstart.html#reading-motor-variables">Reading motor variables</a></li>
+<li class="toctree-l2"><a class="reference internal" href="quickstart.html#writing-commands">Writing commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="quickstart.html#pi-gains">PI gains</a></li>
+<li class="toctree-l2"><a class="reference internal" href="quickstart.html#test-harness">Test harness</a></li>
+<li class="toctree-l2"><a class="reference internal" href="quickstart.html#disconnecting">Disconnecting</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="guide/index.html">User Guide</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="guide/connection.html">Connection</a></li>
+<li class="toctree-l2"><a class="reference internal" href="guide/motor.html">Motor Variables</a></li>
+<li class="toctree-l2"><a class="reference internal" href="guide/test_harness.html">Test Harness</a></li>
+<li class="toctree-l2"><a class="reference internal" href="guide/scope.html">Scope Capture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="guide/custom_backend.html">Custom Backends</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="api/index.html">API Reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/connection.html">Connection</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/motor.html">Motor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/test_harness.html">Test Harness</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/backend.html">Backend</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/types.html">Types</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/constants.html">Constants</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/parameters.html">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/scope.html">Scope</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/backends.html">Backends</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</section>
+<section id="indices-and-tables">
+<h2>Indices and tables<a class="headerlink" href="#indices-and-tables" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="genindex.html"><span class="std std-ref">Index</span></a></p></li>
+<li><p><a class="reference internal" href="py-modindex.html"><span class="std std-ref">Module Index</span></a></p></li>
+<li><p><a class="reference internal" href="search.html"><span class="std std-ref">Search Page</span></a></p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="installation.html" class="btn btn-neutral float-right" title="Installation" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024-2026, Microchip Technology, Inc..</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

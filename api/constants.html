@@ -1,0 +1,279 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Constants &mdash; pymcaf 0.1.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+
+  
+    <link rel="canonical" href="https://gmrozek-mchp.github.io/pymcaf/api/constants.html" />
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=01f34227"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Parameters" href="parameters.html" />
+    <link rel="prev" title="Types" href="types.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            pymcaf
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../quickstart.html">Quick Start</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guide/index.html">User Guide</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">API Reference</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="connection.html">Connection</a></li>
+<li class="toctree-l2"><a class="reference internal" href="motor.html">Motor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="test_harness.html">Test Harness</a></li>
+<li class="toctree-l2"><a class="reference internal" href="backend.html">Backend</a></li>
+<li class="toctree-l2"><a class="reference internal" href="types.html">Types</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Constants</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#pymcaf.constants.GUARD_KEY_VALID"><code class="docutils literal notranslate"><span class="pre">GUARD_KEY_VALID</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pymcaf.constants.GUARD_KEY_RESET"><code class="docutils literal notranslate"><span class="pre">GUARD_KEY_RESET</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pymcaf.constants.GUARD_TIMEOUT_MAX"><code class="docutils literal notranslate"><span class="pre">GUARD_TIMEOUT_MAX</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pymcaf.constants.OperatingMode"><code class="docutils literal notranslate"><span class="pre">OperatingMode</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.constants.OperatingMode.DISABLED"><code class="docutils literal notranslate"><span class="pre">OperatingMode.DISABLED</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.constants.OperatingMode.FORCE_VOLTAGE_DQ"><code class="docutils literal notranslate"><span class="pre">OperatingMode.FORCE_VOLTAGE_DQ</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.constants.OperatingMode.FORCE_CURRENT"><code class="docutils literal notranslate"><span class="pre">OperatingMode.FORCE_CURRENT</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.constants.OperatingMode.NORMAL"><code class="docutils literal notranslate"><span class="pre">OperatingMode.NORMAL</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#pymcaf.constants.ForceState"><code class="docutils literal notranslate"><span class="pre">ForceState</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.constants.ForceState.NONE"><code class="docutils literal notranslate"><span class="pre">ForceState.NONE</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.constants.ForceState.RUN"><code class="docutils literal notranslate"><span class="pre">ForceState.RUN</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.constants.ForceState.STOP"><code class="docutils literal notranslate"><span class="pre">ForceState.STOP</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.constants.ForceState.STOP_NOW"><code class="docutils literal notranslate"><span class="pre">ForceState.STOP_NOW</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#pymcaf.constants.OverrideFlag"><code class="docutils literal notranslate"><span class="pre">OverrideFlag</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.constants.OverrideFlag.VELOCITY_COMMAND"><code class="docutils literal notranslate"><span class="pre">OverrideFlag.VELOCITY_COMMAND</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.constants.OverrideFlag.COMMUTATION"><code class="docutils literal notranslate"><span class="pre">OverrideFlag.COMMUTATION</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.constants.OverrideFlag.DC_LINK_COMPENSATION"><code class="docutils literal notranslate"><span class="pre">OverrideFlag.DC_LINK_COMPENSATION</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.constants.OverrideFlag.STALL_DETECTION"><code class="docutils literal notranslate"><span class="pre">OverrideFlag.STALL_DETECTION</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.constants.OverrideFlag.STARTUP_PAUSE"><code class="docutils literal notranslate"><span class="pre">OverrideFlag.STARTUP_PAUSE</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.constants.OverrideFlag.FLUX_CONTROL"><code class="docutils literal notranslate"><span class="pre">OverrideFlag.FLUX_CONTROL</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.constants.OverrideFlag.ZERO_SEQUENCE_MODULATION"><code class="docutils literal notranslate"><span class="pre">OverrideFlag.ZERO_SEQUENCE_MODULATION</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#pymcaf.constants.MOTOR_STATES"><code class="docutils literal notranslate"><span class="pre">MOTOR_STATES</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="parameters.html">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scope.html">Scope</a></li>
+<li class="toctree-l2"><a class="reference internal" href="backends.html">Backends</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">pymcaf</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">API Reference</a></li>
+      <li class="breadcrumb-item active">Constants</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/api/constants.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="module-pymcaf.constants">
+<span id="constants"></span><h1>Constants<a class="headerlink" href="#module-pymcaf.constants" title="Link to this heading"></a></h1>
+<p>MCAF firmware constants and enumerations.</p>
+<p>Defines the protocol-level constants for the MCAF test harness,
+operating modes, state transitions, and override flags.</p>
+<p>Reference: <a class="reference external" href="https://microchiptech.github.io/mcaf-doc/9.0.1/components/testharness.html">https://microchiptech.github.io/mcaf-doc/9.0.1/components/testharness.html</a></p>
+<dl class="py data">
+<dt class="sig sig-object py" id="pymcaf.constants.GUARD_KEY_VALID">
+<span class="sig-prename descclassname"><span class="pre">pymcaf.constants.</span></span><span class="sig-name descname"><span class="pre">GUARD_KEY_VALID</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#int" title="(in Python v3.14)"><span class="pre">int</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">53670</span></span><a class="headerlink" href="#pymcaf.constants.GUARD_KEY_VALID" title="Link to this definition"></a></dt>
+<dd><p>Guard key value (<code class="docutils literal notranslate"><span class="pre">0xD1A6</span></code> = “DIAG”) that enables test harness features.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pymcaf.constants.GUARD_KEY_RESET">
+<span class="sig-prename descclassname"><span class="pre">pymcaf.constants.</span></span><span class="sig-name descname"><span class="pre">GUARD_KEY_RESET</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#int" title="(in Python v3.14)"><span class="pre">int</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0</span></span><a class="headerlink" href="#pymcaf.constants.GUARD_KEY_RESET" title="Link to this definition"></a></dt>
+<dd><p>Guard key value written to disable test harness features.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pymcaf.constants.GUARD_TIMEOUT_MAX">
+<span class="sig-prename descclassname"><span class="pre">pymcaf.constants.</span></span><span class="sig-name descname"><span class="pre">GUARD_TIMEOUT_MAX</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#int" title="(in Python v3.14)"><span class="pre">int</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">65535</span></span><a class="headerlink" href="#pymcaf.constants.GUARD_TIMEOUT_MAX" title="Link to this definition"></a></dt>
+<dd><p>Maximum guard timeout (65535 ISR cycles, ~3.3 s at 20 kHz).</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="pymcaf.constants.OperatingMode">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pymcaf.constants.</span></span><span class="sig-name descname"><span class="pre">OperatingMode</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pymcaf/constants.html#OperatingMode"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pymcaf.constants.OperatingMode" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/library/enum.html#enum.IntEnum" title="(in Python v3.14)"><code class="xref py py-class docutils literal notranslate"><span class="pre">IntEnum</span></code></a></p>
+<p>MCAF test harness operating modes (motor.testing.operatingMode).</p>
+<p>From test_harness.h: MCAF_OPERATING_MODE enum.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pymcaf.constants.OperatingMode.DISABLED">
+<span class="sig-name descname"><span class="pre">DISABLED</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0</span></span><a class="headerlink" href="#pymcaf.constants.OperatingMode.DISABLED" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pymcaf.constants.OperatingMode.FORCE_VOLTAGE_DQ">
+<span class="sig-name descname"><span class="pre">FORCE_VOLTAGE_DQ</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1</span></span><a class="headerlink" href="#pymcaf.constants.OperatingMode.FORCE_VOLTAGE_DQ" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pymcaf.constants.OperatingMode.FORCE_CURRENT">
+<span class="sig-name descname"><span class="pre">FORCE_CURRENT</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">2</span></span><a class="headerlink" href="#pymcaf.constants.OperatingMode.FORCE_CURRENT" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pymcaf.constants.OperatingMode.NORMAL">
+<span class="sig-name descname"><span class="pre">NORMAL</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">3</span></span><a class="headerlink" href="#pymcaf.constants.OperatingMode.NORMAL" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="pymcaf.constants.ForceState">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pymcaf.constants.</span></span><span class="sig-name descname"><span class="pre">ForceState</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pymcaf/constants.html#ForceState"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pymcaf.constants.ForceState" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/library/enum.html#enum.IntEnum" title="(in Python v3.14)"><code class="xref py py-class docutils literal notranslate"><span class="pre">IntEnum</span></code></a></p>
+<p>Forced state transitions (motor.testing.forceStateChange).</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pymcaf.constants.ForceState.NONE">
+<span class="sig-name descname"><span class="pre">NONE</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0</span></span><a class="headerlink" href="#pymcaf.constants.ForceState.NONE" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pymcaf.constants.ForceState.RUN">
+<span class="sig-name descname"><span class="pre">RUN</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1</span></span><a class="headerlink" href="#pymcaf.constants.ForceState.RUN" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pymcaf.constants.ForceState.STOP">
+<span class="sig-name descname"><span class="pre">STOP</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">2</span></span><a class="headerlink" href="#pymcaf.constants.ForceState.STOP" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pymcaf.constants.ForceState.STOP_NOW">
+<span class="sig-name descname"><span class="pre">STOP_NOW</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">3</span></span><a class="headerlink" href="#pymcaf.constants.ForceState.STOP_NOW" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="pymcaf.constants.OverrideFlag">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pymcaf.constants.</span></span><span class="sig-name descname"><span class="pre">OverrideFlag</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pymcaf/constants.html#OverrideFlag"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pymcaf.constants.OverrideFlag" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/library/enum.html#enum.IntEnum" title="(in Python v3.14)"><code class="xref py py-class docutils literal notranslate"><span class="pre">IntEnum</span></code></a></p>
+<p>Override bitfield positions in motor.testing.overrides.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pymcaf.constants.OverrideFlag.VELOCITY_COMMAND">
+<span class="sig-name descname"><span class="pre">VELOCITY_COMMAND</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1</span></span><a class="headerlink" href="#pymcaf.constants.OverrideFlag.VELOCITY_COMMAND" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pymcaf.constants.OverrideFlag.COMMUTATION">
+<span class="sig-name descname"><span class="pre">COMMUTATION</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">2</span></span><a class="headerlink" href="#pymcaf.constants.OverrideFlag.COMMUTATION" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pymcaf.constants.OverrideFlag.DC_LINK_COMPENSATION">
+<span class="sig-name descname"><span class="pre">DC_LINK_COMPENSATION</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">4</span></span><a class="headerlink" href="#pymcaf.constants.OverrideFlag.DC_LINK_COMPENSATION" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pymcaf.constants.OverrideFlag.STALL_DETECTION">
+<span class="sig-name descname"><span class="pre">STALL_DETECTION</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">8</span></span><a class="headerlink" href="#pymcaf.constants.OverrideFlag.STALL_DETECTION" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pymcaf.constants.OverrideFlag.STARTUP_PAUSE">
+<span class="sig-name descname"><span class="pre">STARTUP_PAUSE</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">16</span></span><a class="headerlink" href="#pymcaf.constants.OverrideFlag.STARTUP_PAUSE" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pymcaf.constants.OverrideFlag.FLUX_CONTROL">
+<span class="sig-name descname"><span class="pre">FLUX_CONTROL</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">32</span></span><a class="headerlink" href="#pymcaf.constants.OverrideFlag.FLUX_CONTROL" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pymcaf.constants.OverrideFlag.ZERO_SEQUENCE_MODULATION">
+<span class="sig-name descname"><span class="pre">ZERO_SEQUENCE_MODULATION</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">64</span></span><a class="headerlink" href="#pymcaf.constants.OverrideFlag.ZERO_SEQUENCE_MODULATION" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pymcaf.constants.MOTOR_STATES">
+<span class="sig-prename descclassname"><span class="pre">pymcaf.constants.</span></span><span class="sig-name descname"><span class="pre">MOTOR_STATES</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/stdtypes.html#dict" title="(in Python v3.14)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/functions.html#int" title="(in Python v3.14)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/stdtypes.html#str" title="(in Python v3.14)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{0:</span> <span class="pre">'RESTART',</span> <span class="pre">1:</span> <span class="pre">'STOPPED',</span> <span class="pre">2:</span> <span class="pre">'STARTING',</span> <span class="pre">3:</span> <span class="pre">'RUNNING',</span> <span class="pre">4:</span> <span class="pre">'STOPPING',</span> <span class="pre">5:</span> <span class="pre">'FAULT',</span> <span class="pre">6:</span> <span class="pre">'TEST_DISABLE',</span> <span class="pre">7:</span> <span class="pre">'TEST_ENABLE',</span> <span class="pre">8:</span> <span class="pre">'TEST_RESTART'}</span></span><a class="headerlink" href="#pymcaf.constants.MOTOR_STATES" title="Link to this definition"></a></dt>
+<dd><p>Mapping from MCAF motor state machine codes to human-readable names.</p>
+</dd></dl>
+
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="types.html" class="btn btn-neutral float-left" title="Types" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="parameters.html" class="btn btn-neutral float-right" title="Parameters" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024-2026, Microchip Technology, Inc..</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

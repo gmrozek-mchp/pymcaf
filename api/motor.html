@@ -1,0 +1,612 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Motor &mdash; pymcaf 0.1.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+
+  
+    <link rel="canonical" href="https://gmrozek-mchp.github.io/pymcaf/api/motor.html" />
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=01f34227"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Test Harness" href="test_harness.html" />
+    <link rel="prev" title="Connection" href="connection.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            pymcaf
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../quickstart.html">Quick Start</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guide/index.html">User Guide</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">API Reference</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="connection.html">Connection</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Motor</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#pymcaf.motor.Motor"><code class="docutils literal notranslate"><span class="pre">Motor</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#measured-signals-read-only">Measured signals (read-only)</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.motor.Motor.idq"><code class="docutils literal notranslate"><span class="pre">Motor.idq</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.motor.Motor.idq_d"><code class="docutils literal notranslate"><span class="pre">Motor.idq_d</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.motor.Motor.idq_q"><code class="docutils literal notranslate"><span class="pre">Motor.idq_q</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.motor.Motor.ialphabeta"><code class="docutils literal notranslate"><span class="pre">Motor.ialphabeta</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.motor.Motor.ialphabeta_alpha"><code class="docutils literal notranslate"><span class="pre">Motor.ialphabeta_alpha</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.motor.Motor.ialphabeta_beta"><code class="docutils literal notranslate"><span class="pre">Motor.ialphabeta_beta</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.motor.Motor.iabc"><code class="docutils literal notranslate"><span class="pre">Motor.iabc</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.motor.Motor.iabc_a"><code class="docutils literal notranslate"><span class="pre">Motor.iabc_a</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.motor.Motor.iabc_b"><code class="docutils literal notranslate"><span class="pre">Motor.iabc_b</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.motor.Motor.iabc_c"><code class="docutils literal notranslate"><span class="pre">Motor.iabc_c</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.motor.Motor.vdq"><code class="docutils literal notranslate"><span class="pre">Motor.vdq</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.motor.Motor.vdq_d"><code class="docutils literal notranslate"><span class="pre">Motor.vdq_d</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.motor.Motor.vdq_q"><code class="docutils literal notranslate"><span class="pre">Motor.vdq_q</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.motor.Motor.valphabeta"><code class="docutils literal notranslate"><span class="pre">Motor.valphabeta</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.motor.Motor.valphabeta_alpha"><code class="docutils literal notranslate"><span class="pre">Motor.valphabeta_alpha</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.motor.Motor.valphabeta_beta"><code class="docutils literal notranslate"><span class="pre">Motor.valphabeta_beta</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.motor.Motor.vabc"><code class="docutils literal notranslate"><span class="pre">Motor.vabc</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.motor.Motor.vabc_a"><code class="docutils literal notranslate"><span class="pre">Motor.vabc_a</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.motor.Motor.vabc_b"><code class="docutils literal notranslate"><span class="pre">Motor.vabc_b</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.motor.Motor.vabc_c"><code class="docutils literal notranslate"><span class="pre">Motor.vabc_c</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.motor.Motor.omega"><code class="docutils literal notranslate"><span class="pre">Motor.omega</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.motor.Motor.theta_electrical"><code class="docutils literal notranslate"><span class="pre">Motor.theta_electrical</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.motor.Motor.vdc"><code class="docutils literal notranslate"><span class="pre">Motor.vdc</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.motor.Motor.state"><code class="docutils literal notranslate"><span class="pre">Motor.state</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#command-signals">Command signals</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.motor.Motor.idq_cmd_raw"><code class="docutils literal notranslate"><span class="pre">Motor.idq_cmd_raw</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.motor.Motor.idq_cmd_raw_d"><code class="docutils literal notranslate"><span class="pre">Motor.idq_cmd_raw_d</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.motor.Motor.idq_cmd_raw_q"><code class="docutils literal notranslate"><span class="pre">Motor.idq_cmd_raw_q</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.motor.Motor.idq_cmd"><code class="docutils literal notranslate"><span class="pre">Motor.idq_cmd</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.motor.Motor.idq_cmd_d"><code class="docutils literal notranslate"><span class="pre">Motor.idq_cmd_d</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.motor.Motor.idq_cmd_q"><code class="docutils literal notranslate"><span class="pre">Motor.idq_cmd_q</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.motor.Motor.vdq_cmd"><code class="docutils literal notranslate"><span class="pre">Motor.vdq_cmd</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.motor.Motor.vdq_cmd_d"><code class="docutils literal notranslate"><span class="pre">Motor.vdq_cmd_d</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.motor.Motor.vdq_cmd_q"><code class="docutils literal notranslate"><span class="pre">Motor.vdq_cmd_q</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.motor.Motor.velocity_cmd"><code class="docutils literal notranslate"><span class="pre">Motor.velocity_cmd</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.motor.Motor.velocity_cmd_rate_limited"><code class="docutils literal notranslate"><span class="pre">Motor.velocity_cmd_rate_limited</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#duty-cycles">Duty cycles</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.motor.Motor.dabc_raw"><code class="docutils literal notranslate"><span class="pre">Motor.dabc_raw</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.motor.Motor.dabc_raw_a"><code class="docutils literal notranslate"><span class="pre">Motor.dabc_raw_a</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.motor.Motor.dabc_raw_b"><code class="docutils literal notranslate"><span class="pre">Motor.dabc_raw_b</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.motor.Motor.dabc_raw_c"><code class="docutils literal notranslate"><span class="pre">Motor.dabc_raw_c</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.motor.Motor.dabc_unshifted"><code class="docutils literal notranslate"><span class="pre">Motor.dabc_unshifted</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.motor.Motor.dabc_unshifted_a"><code class="docutils literal notranslate"><span class="pre">Motor.dabc_unshifted_a</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.motor.Motor.dabc_unshifted_b"><code class="docutils literal notranslate"><span class="pre">Motor.dabc_unshifted_b</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.motor.Motor.dabc_unshifted_c"><code class="docutils literal notranslate"><span class="pre">Motor.dabc_unshifted_c</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.motor.Motor.dabc"><code class="docutils literal notranslate"><span class="pre">Motor.dabc</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.motor.Motor.dabc_a"><code class="docutils literal notranslate"><span class="pre">Motor.dabc_a</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.motor.Motor.dabc_b"><code class="docutils literal notranslate"><span class="pre">Motor.dabc_b</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.motor.Motor.dabc_c"><code class="docutils literal notranslate"><span class="pre">Motor.dabc_c</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#current-loop-pi-gains">Current loop PI gains</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.motor.Motor.current_kp_d"><code class="docutils literal notranslate"><span class="pre">Motor.current_kp_d</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.motor.Motor.current_ki_d"><code class="docutils literal notranslate"><span class="pre">Motor.current_ki_d</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.motor.Motor.current_kp_q"><code class="docutils literal notranslate"><span class="pre">Motor.current_kp_q</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.motor.Motor.current_ki_q"><code class="docutils literal notranslate"><span class="pre">Motor.current_ki_q</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#velocity-loop-pi-gains">Velocity loop PI gains</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.motor.Motor.velocity_kp"><code class="docutils literal notranslate"><span class="pre">Motor.velocity_kp</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.motor.Motor.velocity_ki"><code class="docutils literal notranslate"><span class="pre">Motor.velocity_ki</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#variable-identifiers">Variable identifiers</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.motor.Motor.VAR_CURRENT_DQ_D"><code class="docutils literal notranslate"><span class="pre">Motor.VAR_CURRENT_DQ_D</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.motor.Motor.VAR_CURRENT_DQ_Q"><code class="docutils literal notranslate"><span class="pre">Motor.VAR_CURRENT_DQ_Q</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.motor.Motor.VAR_CURRENT_CMD_DQ_D"><code class="docutils literal notranslate"><span class="pre">Motor.VAR_CURRENT_CMD_DQ_D</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.motor.Motor.VAR_CURRENT_CMD_DQ_Q"><code class="docutils literal notranslate"><span class="pre">Motor.VAR_CURRENT_CMD_DQ_Q</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.motor.Motor.VAR_VOLTAGE_DQ_D"><code class="docutils literal notranslate"><span class="pre">Motor.VAR_VOLTAGE_DQ_D</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.motor.Motor.VAR_VOLTAGE_DQ_Q"><code class="docutils literal notranslate"><span class="pre">Motor.VAR_VOLTAGE_DQ_Q</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.motor.Motor.VAR_VELOCITY"><code class="docutils literal notranslate"><span class="pre">Motor.VAR_VELOCITY</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.motor.Motor.VAR_VELOCITY_CMD"><code class="docutils literal notranslate"><span class="pre">Motor.VAR_VELOCITY_CMD</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pymcaf.motor.Motor.VAR_VELOCITY_REF"><code class="docutils literal notranslate"><span class="pre">Motor.VAR_VELOCITY_REF</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="test_harness.html">Test Harness</a></li>
+<li class="toctree-l2"><a class="reference internal" href="backend.html">Backend</a></li>
+<li class="toctree-l2"><a class="reference internal" href="types.html">Types</a></li>
+<li class="toctree-l2"><a class="reference internal" href="constants.html">Constants</a></li>
+<li class="toctree-l2"><a class="reference internal" href="parameters.html">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scope.html">Scope</a></li>
+<li class="toctree-l2"><a class="reference internal" href="backends.html">Backends</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">pymcaf</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">API Reference</a></li>
+      <li class="breadcrumb-item active">Motor</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/api/motor.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="motor">
+<h1>Motor<a class="headerlink" href="#motor" title="Link to this heading"></a></h1>
+<dl class="py class">
+<dt class="sig sig-object py" id="pymcaf.motor.Motor">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pymcaf.motor.</span></span><span class="sig-name descname"><span class="pre">Motor</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">conn</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pymcaf/motor.html#Motor"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pymcaf.motor.Motor" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/library/functions.html#object" title="(in Python v3.14)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>Typed access to MCAF motor control variables in engineering units.</p>
+<p>All current values are in Amps, voltages in Volts, velocities in RPM,
+and duty cycles as fractional values (0.0 to 1.0).</p>
+<p>Instantiated automatically by <code class="xref py py-attr docutils literal notranslate"><span class="pre">pymcaf.Connection.motor</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>conn</strong> (<a class="reference internal" href="connection.html#pymcaf.connection.Connection" title="pymcaf.connection.Connection"><em>Connection</em></a>)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<section id="measured-signals-read-only">
+<h2>Measured signals (read-only)<a class="headerlink" href="#measured-signals-read-only" title="Link to this heading"></a></h2>
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.motor.Motor.idq">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">Motor.</span></span><span class="sig-name descname"><span class="pre">idq</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="types.html#pymcaf.types.DQPair" title="pymcaf.types.DQPair"><span class="pre">DQPair</span></a></span><a class="headerlink" href="#pymcaf.motor.Motor.idq" title="Link to this definition"></a></dt>
+<dd><p>Measured dq-frame current (Amps).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.motor.Motor.idq_d">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">Motor.</span></span><span class="sig-name descname"><span class="pre">idq_d</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></span><a class="headerlink" href="#pymcaf.motor.Motor.idq_d" title="Link to this definition"></a></dt>
+<dd><p>Measured d-axis current (Amps).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.motor.Motor.idq_q">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">Motor.</span></span><span class="sig-name descname"><span class="pre">idq_q</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></span><a class="headerlink" href="#pymcaf.motor.Motor.idq_q" title="Link to this definition"></a></dt>
+<dd><p>Measured q-axis current (Amps).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.motor.Motor.ialphabeta">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">Motor.</span></span><span class="sig-name descname"><span class="pre">ialphabeta</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="types.html#pymcaf.types.AlphaBetaPair" title="pymcaf.types.AlphaBetaPair"><span class="pre">AlphaBetaPair</span></a></span><a class="headerlink" href="#pymcaf.motor.Motor.ialphabeta" title="Link to this definition"></a></dt>
+<dd><p>Measured stationary-frame current (Amps).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.motor.Motor.ialphabeta_alpha">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">Motor.</span></span><span class="sig-name descname"><span class="pre">ialphabeta_alpha</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></span><a class="headerlink" href="#pymcaf.motor.Motor.ialphabeta_alpha" title="Link to this definition"></a></dt>
+<dd><p>Measured alpha-axis current (Amps).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.motor.Motor.ialphabeta_beta">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">Motor.</span></span><span class="sig-name descname"><span class="pre">ialphabeta_beta</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></span><a class="headerlink" href="#pymcaf.motor.Motor.ialphabeta_beta" title="Link to this definition"></a></dt>
+<dd><p>Measured beta-axis current (Amps).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.motor.Motor.iabc">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">Motor.</span></span><span class="sig-name descname"><span class="pre">iabc</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="types.html#pymcaf.types.ABCTriple" title="pymcaf.types.ABCTriple"><span class="pre">ABCTriple</span></a></span><a class="headerlink" href="#pymcaf.motor.Motor.iabc" title="Link to this definition"></a></dt>
+<dd><p>Measured three-phase current (Amps).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.motor.Motor.iabc_a">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">Motor.</span></span><span class="sig-name descname"><span class="pre">iabc_a</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></span><a class="headerlink" href="#pymcaf.motor.Motor.iabc_a" title="Link to this definition"></a></dt>
+<dd><p>Measured phase-A current (Amps).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.motor.Motor.iabc_b">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">Motor.</span></span><span class="sig-name descname"><span class="pre">iabc_b</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></span><a class="headerlink" href="#pymcaf.motor.Motor.iabc_b" title="Link to this definition"></a></dt>
+<dd><p>Measured phase-B current (Amps).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.motor.Motor.iabc_c">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">Motor.</span></span><span class="sig-name descname"><span class="pre">iabc_c</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></span><a class="headerlink" href="#pymcaf.motor.Motor.iabc_c" title="Link to this definition"></a></dt>
+<dd><p>Measured phase-C current (Amps).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.motor.Motor.vdq">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">Motor.</span></span><span class="sig-name descname"><span class="pre">vdq</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="types.html#pymcaf.types.DQPair" title="pymcaf.types.DQPair"><span class="pre">DQPair</span></a></span><a class="headerlink" href="#pymcaf.motor.Motor.vdq" title="Link to this definition"></a></dt>
+<dd><p>Output dq-frame voltage (Volts).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.motor.Motor.vdq_d">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">Motor.</span></span><span class="sig-name descname"><span class="pre">vdq_d</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></span><a class="headerlink" href="#pymcaf.motor.Motor.vdq_d" title="Link to this definition"></a></dt>
+<dd><p>Output d-axis voltage (Volts).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.motor.Motor.vdq_q">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">Motor.</span></span><span class="sig-name descname"><span class="pre">vdq_q</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></span><a class="headerlink" href="#pymcaf.motor.Motor.vdq_q" title="Link to this definition"></a></dt>
+<dd><p>Output q-axis voltage (Volts).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.motor.Motor.valphabeta">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">Motor.</span></span><span class="sig-name descname"><span class="pre">valphabeta</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="types.html#pymcaf.types.AlphaBetaPair" title="pymcaf.types.AlphaBetaPair"><span class="pre">AlphaBetaPair</span></a></span><a class="headerlink" href="#pymcaf.motor.Motor.valphabeta" title="Link to this definition"></a></dt>
+<dd><p>Output stationary-frame voltage (Volts).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.motor.Motor.valphabeta_alpha">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">Motor.</span></span><span class="sig-name descname"><span class="pre">valphabeta_alpha</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></span><a class="headerlink" href="#pymcaf.motor.Motor.valphabeta_alpha" title="Link to this definition"></a></dt>
+<dd><p>Output alpha-axis voltage (Volts).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.motor.Motor.valphabeta_beta">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">Motor.</span></span><span class="sig-name descname"><span class="pre">valphabeta_beta</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></span><a class="headerlink" href="#pymcaf.motor.Motor.valphabeta_beta" title="Link to this definition"></a></dt>
+<dd><p>Output beta-axis voltage (Volts).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.motor.Motor.vabc">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">Motor.</span></span><span class="sig-name descname"><span class="pre">vabc</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="types.html#pymcaf.types.ABCTriple" title="pymcaf.types.ABCTriple"><span class="pre">ABCTriple</span></a></span><a class="headerlink" href="#pymcaf.motor.Motor.vabc" title="Link to this definition"></a></dt>
+<dd><p>Desired phase voltages (Volts).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.motor.Motor.vabc_a">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">Motor.</span></span><span class="sig-name descname"><span class="pre">vabc_a</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></span><a class="headerlink" href="#pymcaf.motor.Motor.vabc_a" title="Link to this definition"></a></dt>
+<dd><p>Desired phase-A voltage (Volts).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.motor.Motor.vabc_b">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">Motor.</span></span><span class="sig-name descname"><span class="pre">vabc_b</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></span><a class="headerlink" href="#pymcaf.motor.Motor.vabc_b" title="Link to this definition"></a></dt>
+<dd><p>Desired phase-B voltage (Volts).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.motor.Motor.vabc_c">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">Motor.</span></span><span class="sig-name descname"><span class="pre">vabc_c</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></span><a class="headerlink" href="#pymcaf.motor.Motor.vabc_c" title="Link to this definition"></a></dt>
+<dd><p>Desired phase-C voltage (Volts).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.motor.Motor.omega">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">Motor.</span></span><span class="sig-name descname"><span class="pre">omega</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></span><a class="headerlink" href="#pymcaf.motor.Motor.omega" title="Link to this definition"></a></dt>
+<dd><p>Estimated motor velocity (RPM).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.motor.Motor.theta_electrical">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">Motor.</span></span><span class="sig-name descname"><span class="pre">theta_electrical</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></span><a class="headerlink" href="#pymcaf.motor.Motor.theta_electrical" title="Link to this definition"></a></dt>
+<dd><p>Electrical angle (degrees, 0-360).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.motor.Motor.vdc">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">Motor.</span></span><span class="sig-name descname"><span class="pre">vdc</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></span><a class="headerlink" href="#pymcaf.motor.Motor.vdc" title="Link to this definition"></a></dt>
+<dd><p>DC link voltage (Volts).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.motor.Motor.state">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">Motor.</span></span><span class="sig-name descname"><span class="pre">state</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="types.html#pymcaf.types.MotorState" title="pymcaf.types.MotorState"><span class="pre">MotorState</span></a></span><a class="headerlink" href="#pymcaf.motor.Motor.state" title="Link to this definition"></a></dt>
+<dd><p>Motor state machine state.</p>
+</dd></dl>
+
+</section>
+<section id="command-signals">
+<h2>Command signals<a class="headerlink" href="#command-signals" title="Link to this heading"></a></h2>
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.motor.Motor.idq_cmd_raw">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">Motor.</span></span><span class="sig-name descname"><span class="pre">idq_cmd_raw</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="types.html#pymcaf.types.DQPair" title="pymcaf.types.DQPair"><span class="pre">DQPair</span></a></span><a class="headerlink" href="#pymcaf.motor.Motor.idq_cmd_raw" title="Link to this definition"></a></dt>
+<dd><p>Current command pre-perturbation (Amps).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.motor.Motor.idq_cmd_raw_d">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">Motor.</span></span><span class="sig-name descname"><span class="pre">idq_cmd_raw_d</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></span><a class="headerlink" href="#pymcaf.motor.Motor.idq_cmd_raw_d" title="Link to this definition"></a></dt>
+<dd><p>D-axis current command pre-perturbation (Amps).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.motor.Motor.idq_cmd_raw_q">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">Motor.</span></span><span class="sig-name descname"><span class="pre">idq_cmd_raw_q</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></span><a class="headerlink" href="#pymcaf.motor.Motor.idq_cmd_raw_q" title="Link to this definition"></a></dt>
+<dd><p>Q-axis current command pre-perturbation (Amps).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.motor.Motor.idq_cmd">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">Motor.</span></span><span class="sig-name descname"><span class="pre">idq_cmd</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="types.html#pymcaf.types.DQPair" title="pymcaf.types.DQPair"><span class="pre">DQPair</span></a></span><a class="headerlink" href="#pymcaf.motor.Motor.idq_cmd" title="Link to this definition"></a></dt>
+<dd><p>Current command post-perturbation (Amps, read-only).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.motor.Motor.idq_cmd_d">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">Motor.</span></span><span class="sig-name descname"><span class="pre">idq_cmd_d</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></span><a class="headerlink" href="#pymcaf.motor.Motor.idq_cmd_d" title="Link to this definition"></a></dt>
+<dd><p>D-axis current command post-perturbation (Amps, read-only).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.motor.Motor.idq_cmd_q">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">Motor.</span></span><span class="sig-name descname"><span class="pre">idq_cmd_q</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></span><a class="headerlink" href="#pymcaf.motor.Motor.idq_cmd_q" title="Link to this definition"></a></dt>
+<dd><p>Q-axis current command post-perturbation (Amps, read-only).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.motor.Motor.vdq_cmd">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">Motor.</span></span><span class="sig-name descname"><span class="pre">vdq_cmd</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="types.html#pymcaf.types.DQPair" title="pymcaf.types.DQPair"><span class="pre">DQPair</span></a></span><a class="headerlink" href="#pymcaf.motor.Motor.vdq_cmd" title="Link to this definition"></a></dt>
+<dd><p>Voltage command (Volts).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.motor.Motor.vdq_cmd_d">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">Motor.</span></span><span class="sig-name descname"><span class="pre">vdq_cmd_d</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></span><a class="headerlink" href="#pymcaf.motor.Motor.vdq_cmd_d" title="Link to this definition"></a></dt>
+<dd><p>D-axis voltage command (Volts).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.motor.Motor.vdq_cmd_q">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">Motor.</span></span><span class="sig-name descname"><span class="pre">vdq_cmd_q</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></span><a class="headerlink" href="#pymcaf.motor.Motor.vdq_cmd_q" title="Link to this definition"></a></dt>
+<dd><p>Q-axis voltage command (Volts).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.motor.Motor.velocity_cmd">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">Motor.</span></span><span class="sig-name descname"><span class="pre">velocity_cmd</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></span><a class="headerlink" href="#pymcaf.motor.Motor.velocity_cmd" title="Link to this definition"></a></dt>
+<dd><p>Velocity command (RPM).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.motor.Motor.velocity_cmd_rate_limited">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">Motor.</span></span><span class="sig-name descname"><span class="pre">velocity_cmd_rate_limited</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></span><a class="headerlink" href="#pymcaf.motor.Motor.velocity_cmd_rate_limited" title="Link to this definition"></a></dt>
+<dd><p>Rate-limited velocity command (RPM, read-only).</p>
+</dd></dl>
+
+</section>
+<section id="duty-cycles">
+<h2>Duty cycles<a class="headerlink" href="#duty-cycles" title="Link to this heading"></a></h2>
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.motor.Motor.dabc_raw">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">Motor.</span></span><span class="sig-name descname"><span class="pre">dabc_raw</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="types.html#pymcaf.types.ABCTriple" title="pymcaf.types.ABCTriple"><span class="pre">ABCTriple</span></a></span><a class="headerlink" href="#pymcaf.motor.Motor.dabc_raw" title="Link to this definition"></a></dt>
+<dd><p>Duty cycles before dead-time compensation, ZSM, and clipping (0.0-1.0).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.motor.Motor.dabc_raw_a">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">Motor.</span></span><span class="sig-name descname"><span class="pre">dabc_raw_a</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></span><a class="headerlink" href="#pymcaf.motor.Motor.dabc_raw_a" title="Link to this definition"></a></dt>
+<dd><p>Phase-A duty cycle before dead-time comp, ZSM, and clipping (0.0-1.0).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.motor.Motor.dabc_raw_b">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">Motor.</span></span><span class="sig-name descname"><span class="pre">dabc_raw_b</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></span><a class="headerlink" href="#pymcaf.motor.Motor.dabc_raw_b" title="Link to this definition"></a></dt>
+<dd><p>Phase-B duty cycle before dead-time comp, ZSM, and clipping (0.0-1.0).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.motor.Motor.dabc_raw_c">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">Motor.</span></span><span class="sig-name descname"><span class="pre">dabc_raw_c</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></span><a class="headerlink" href="#pymcaf.motor.Motor.dabc_raw_c" title="Link to this definition"></a></dt>
+<dd><p>Phase-C duty cycle before dead-time comp, ZSM, and clipping (0.0-1.0).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.motor.Motor.dabc_unshifted">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">Motor.</span></span><span class="sig-name descname"><span class="pre">dabc_unshifted</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="types.html#pymcaf.types.ABCTriple" title="pymcaf.types.ABCTriple"><span class="pre">ABCTriple</span></a></span><a class="headerlink" href="#pymcaf.motor.Motor.dabc_unshifted" title="Link to this definition"></a></dt>
+<dd><p>Duty cycles after dead-time comp, before ZSM and clipping (0.0-1.0).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.motor.Motor.dabc_unshifted_a">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">Motor.</span></span><span class="sig-name descname"><span class="pre">dabc_unshifted_a</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></span><a class="headerlink" href="#pymcaf.motor.Motor.dabc_unshifted_a" title="Link to this definition"></a></dt>
+<dd><p>Phase-A duty cycle after dead-time comp, before ZSM and clipping (0.0-1.0).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.motor.Motor.dabc_unshifted_b">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">Motor.</span></span><span class="sig-name descname"><span class="pre">dabc_unshifted_b</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></span><a class="headerlink" href="#pymcaf.motor.Motor.dabc_unshifted_b" title="Link to this definition"></a></dt>
+<dd><p>Phase-B duty cycle after dead-time comp, before ZSM and clipping (0.0-1.0).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.motor.Motor.dabc_unshifted_c">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">Motor.</span></span><span class="sig-name descname"><span class="pre">dabc_unshifted_c</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></span><a class="headerlink" href="#pymcaf.motor.Motor.dabc_unshifted_c" title="Link to this definition"></a></dt>
+<dd><p>Phase-C duty cycle after dead-time comp, before ZSM and clipping (0.0-1.0).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.motor.Motor.dabc">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">Motor.</span></span><span class="sig-name descname"><span class="pre">dabc</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="types.html#pymcaf.types.ABCTriple" title="pymcaf.types.ABCTriple"><span class="pre">ABCTriple</span></a></span><a class="headerlink" href="#pymcaf.motor.Motor.dabc" title="Link to this definition"></a></dt>
+<dd><p>Final duty cycles after ZSM and clipping (0.0-1.0).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.motor.Motor.dabc_a">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">Motor.</span></span><span class="sig-name descname"><span class="pre">dabc_a</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></span><a class="headerlink" href="#pymcaf.motor.Motor.dabc_a" title="Link to this definition"></a></dt>
+<dd><p>Final phase-A duty cycle (0.0-1.0).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.motor.Motor.dabc_b">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">Motor.</span></span><span class="sig-name descname"><span class="pre">dabc_b</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></span><a class="headerlink" href="#pymcaf.motor.Motor.dabc_b" title="Link to this definition"></a></dt>
+<dd><p>Final phase-B duty cycle (0.0-1.0).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.motor.Motor.dabc_c">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">Motor.</span></span><span class="sig-name descname"><span class="pre">dabc_c</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></span><a class="headerlink" href="#pymcaf.motor.Motor.dabc_c" title="Link to this definition"></a></dt>
+<dd><p>Final phase-C duty cycle (0.0-1.0).</p>
+</dd></dl>
+
+</section>
+<section id="current-loop-pi-gains">
+<h2>Current loop PI gains<a class="headerlink" href="#current-loop-pi-gains" title="Link to this heading"></a></h2>
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.motor.Motor.current_kp_d">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">Motor.</span></span><span class="sig-name descname"><span class="pre">current_kp_d</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></span><a class="headerlink" href="#pymcaf.motor.Motor.current_kp_d" title="Link to this definition"></a></dt>
+<dd><p>D-axis current loop proportional gain (V/A).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.motor.Motor.current_ki_d">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">Motor.</span></span><span class="sig-name descname"><span class="pre">current_ki_d</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></span><a class="headerlink" href="#pymcaf.motor.Motor.current_ki_d" title="Link to this definition"></a></dt>
+<dd><p>D-axis current loop integral gain (V/A/s).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.motor.Motor.current_kp_q">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">Motor.</span></span><span class="sig-name descname"><span class="pre">current_kp_q</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></span><a class="headerlink" href="#pymcaf.motor.Motor.current_kp_q" title="Link to this definition"></a></dt>
+<dd><p>Q-axis current loop proportional gain (V/A).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.motor.Motor.current_ki_q">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">Motor.</span></span><span class="sig-name descname"><span class="pre">current_ki_q</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></span><a class="headerlink" href="#pymcaf.motor.Motor.current_ki_q" title="Link to this definition"></a></dt>
+<dd><p>Q-axis current loop integral gain (V/A/s).</p>
+</dd></dl>
+
+</section>
+<section id="velocity-loop-pi-gains">
+<h2>Velocity loop PI gains<a class="headerlink" href="#velocity-loop-pi-gains" title="Link to this heading"></a></h2>
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.motor.Motor.velocity_kp">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">Motor.</span></span><span class="sig-name descname"><span class="pre">velocity_kp</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></span><a class="headerlink" href="#pymcaf.motor.Motor.velocity_kp" title="Link to this definition"></a></dt>
+<dd><p>Velocity loop proportional gain (A/(rad/s)).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymcaf.motor.Motor.velocity_ki">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">Motor.</span></span><span class="sig-name descname"><span class="pre">velocity_ki</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></span><a class="headerlink" href="#pymcaf.motor.Motor.velocity_ki" title="Link to this definition"></a></dt>
+<dd><p>Velocity loop integral gain (A/rad).</p>
+</dd></dl>
+
+</section>
+<section id="variable-identifiers">
+<h2>Variable identifiers<a class="headerlink" href="#variable-identifiers" title="Link to this heading"></a></h2>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pymcaf.motor.Motor.VAR_CURRENT_DQ_D">
+<span class="sig-prename descclassname"><span class="pre">Motor.</span></span><span class="sig-name descname"><span class="pre">VAR_CURRENT_DQ_D</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/stdtypes.html#str" title="(in Python v3.14)"><span class="pre">str</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'motor.idq.d'</span></span><a class="headerlink" href="#pymcaf.motor.Motor.VAR_CURRENT_DQ_D" title="Link to this definition"></a></dt>
+<dd><p>Measured d-axis current.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pymcaf.motor.Motor.VAR_CURRENT_DQ_Q">
+<span class="sig-prename descclassname"><span class="pre">Motor.</span></span><span class="sig-name descname"><span class="pre">VAR_CURRENT_DQ_Q</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/stdtypes.html#str" title="(in Python v3.14)"><span class="pre">str</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'motor.idq.q'</span></span><a class="headerlink" href="#pymcaf.motor.Motor.VAR_CURRENT_DQ_Q" title="Link to this definition"></a></dt>
+<dd><p>Measured q-axis current.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pymcaf.motor.Motor.VAR_CURRENT_CMD_DQ_D">
+<span class="sig-prename descclassname"><span class="pre">Motor.</span></span><span class="sig-name descname"><span class="pre">VAR_CURRENT_CMD_DQ_D</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/stdtypes.html#str" title="(in Python v3.14)"><span class="pre">str</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'motor.idqCmd.d'</span></span><a class="headerlink" href="#pymcaf.motor.Motor.VAR_CURRENT_CMD_DQ_D" title="Link to this definition"></a></dt>
+<dd><p>d-axis current command (post-perturbation).</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pymcaf.motor.Motor.VAR_CURRENT_CMD_DQ_Q">
+<span class="sig-prename descclassname"><span class="pre">Motor.</span></span><span class="sig-name descname"><span class="pre">VAR_CURRENT_CMD_DQ_Q</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/stdtypes.html#str" title="(in Python v3.14)"><span class="pre">str</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'motor.idqCmd.q'</span></span><a class="headerlink" href="#pymcaf.motor.Motor.VAR_CURRENT_CMD_DQ_Q" title="Link to this definition"></a></dt>
+<dd><p>q-axis current command (post-perturbation).</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pymcaf.motor.Motor.VAR_VOLTAGE_DQ_D">
+<span class="sig-prename descclassname"><span class="pre">Motor.</span></span><span class="sig-name descname"><span class="pre">VAR_VOLTAGE_DQ_D</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/stdtypes.html#str" title="(in Python v3.14)"><span class="pre">str</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'motor.vdq.d'</span></span><a class="headerlink" href="#pymcaf.motor.Motor.VAR_VOLTAGE_DQ_D" title="Link to this definition"></a></dt>
+<dd><p>d-axis output voltage.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pymcaf.motor.Motor.VAR_VOLTAGE_DQ_Q">
+<span class="sig-prename descclassname"><span class="pre">Motor.</span></span><span class="sig-name descname"><span class="pre">VAR_VOLTAGE_DQ_Q</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/stdtypes.html#str" title="(in Python v3.14)"><span class="pre">str</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'motor.vdq.q'</span></span><a class="headerlink" href="#pymcaf.motor.Motor.VAR_VOLTAGE_DQ_Q" title="Link to this definition"></a></dt>
+<dd><p>q-axis output voltage.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pymcaf.motor.Motor.VAR_VELOCITY">
+<span class="sig-prename descclassname"><span class="pre">Motor.</span></span><span class="sig-name descname"><span class="pre">VAR_VELOCITY</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/stdtypes.html#str" title="(in Python v3.14)"><span class="pre">str</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'motor.omegaElectrical'</span></span><a class="headerlink" href="#pymcaf.motor.Motor.VAR_VELOCITY" title="Link to this definition"></a></dt>
+<dd><p>Estimated electrical velocity.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pymcaf.motor.Motor.VAR_VELOCITY_CMD">
+<span class="sig-prename descclassname"><span class="pre">Motor.</span></span><span class="sig-name descname"><span class="pre">VAR_VELOCITY_CMD</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/stdtypes.html#str" title="(in Python v3.14)"><span class="pre">str</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'motor.velocityControl.velocityCmd'</span></span><a class="headerlink" href="#pymcaf.motor.Motor.VAR_VELOCITY_CMD" title="Link to this definition"></a></dt>
+<dd><p>Velocity command (user input).</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pymcaf.motor.Motor.VAR_VELOCITY_REF">
+<span class="sig-prename descclassname"><span class="pre">Motor.</span></span><span class="sig-name descname"><span class="pre">VAR_VELOCITY_REF</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/stdtypes.html#str" title="(in Python v3.14)"><span class="pre">str</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'motor.omegaCmd'</span></span><a class="headerlink" href="#pymcaf.motor.Motor.VAR_VELOCITY_REF" title="Link to this definition"></a></dt>
+<dd><p>Velocity reference to speed controller (post rate-limiting).</p>
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="connection.html" class="btn btn-neutral float-left" title="Connection" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="test_harness.html" class="btn btn-neutral float-right" title="Test Harness" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024-2026, Microchip Technology, Inc..</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

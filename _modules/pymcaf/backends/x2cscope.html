@@ -1,0 +1,276 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pymcaf.backends.x2cscope &mdash; pymcaf 0.1.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+
+  
+    <link rel="canonical" href="https://gmrozek-mchp.github.io/pymcaf/_modules/pymcaf/backends/x2cscope.html" />
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=01f34227"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            pymcaf
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../quickstart.html">Quick Start</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guide/index.html">User Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api/index.html">API Reference</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">pymcaf</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">pymcaf.backends.x2cscope</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for pymcaf.backends.x2cscope</h1><div class="highlight"><pre>
+<span></span><span class="sd">&quot;&quot;&quot;pyx2cscope backend for pymcaf.</span>
+
+<span class="sd">Implements the :class:`~pymcaf.backend.Backend` interface using</span>
+<span class="sd">pyX2Cscope for serial/LNet communication and ELF-based variable</span>
+<span class="sd">resolution.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyx2cscope.x2cscope</span><span class="w"> </span><span class="kn">import</span> <span class="n">X2CScope</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">pymcaf.backend</span><span class="w"> </span><span class="kn">import</span> <span class="n">Backend</span>
+
+<span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">pyx2cscope.variable.variable</span><span class="w"> </span><span class="kn">import</span> <span class="n">Variable</span>
+
+<span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="X2CScopeBackend">
+<a class="viewcode-back" href="../../../api/backends.html#pymcaf.backends.x2cscope.X2CScopeBackend">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">X2CScopeBackend</span><span class="p">(</span><span class="n">Backend</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Board communication backend using pyX2Cscope.</span>
+
+<span class="sd">    Connects to an MCAF target over UART, loads the ELF file for</span>
+<span class="sd">    variable resolution, and provides scope data acquisition.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        port: Serial port (e.g. &quot;/dev/tty.usbmodem1&quot;, &quot;COM3&quot;).</span>
+<span class="sd">        elf_file: Path to compiled firmware ELF with debug symbols.</span>
+<span class="sd">        baud_rate: UART baud rate (default 115200).</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">port</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">elf_file</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">baud_rate</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">115200</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_port</span> <span class="o">=</span> <span class="n">port</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_elf_file</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">elf_file</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">())</span>
+
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Connecting to </span><span class="si">%s</span><span class="s2"> at </span><span class="si">%d</span><span class="s2"> baud&quot;</span><span class="p">,</span> <span class="n">port</span><span class="p">,</span> <span class="n">baud_rate</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_x2c</span> <span class="o">=</span> <span class="n">X2CScope</span><span class="p">(</span><span class="n">port</span><span class="o">=</span><span class="n">port</span><span class="p">,</span> <span class="n">baud_rate</span><span class="o">=</span><span class="n">baud_rate</span><span class="p">)</span>
+
+        <span class="n">root_logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">()</span>
+        <span class="n">prev_level</span> <span class="o">=</span> <span class="n">root_logger</span><span class="o">.</span><span class="n">level</span>
+        <span class="n">root_logger</span><span class="o">.</span><span class="n">setLevel</span><span class="p">(</span><span class="n">logging</span><span class="o">.</span><span class="n">ERROR</span><span class="p">)</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_x2c</span><span class="o">.</span><span class="n">import_variables</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_elf_file</span><span class="p">)</span>
+        <span class="k">finally</span><span class="p">:</span>
+            <span class="n">root_logger</span><span class="o">.</span><span class="n">setLevel</span><span class="p">(</span><span class="n">prev_level</span><span class="p">)</span>
+
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Loaded variables from </span><span class="si">%s</span><span class="s2">&quot;</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_elf_file</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_variable_cache</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Variable</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_get_variable</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Variable</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Resolve a variable name to a pyX2Cscope Variable, with caching.&quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_variable_cache</span><span class="p">:</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_variable_cache</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_x2c</span><span class="o">.</span><span class="n">get_variable</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+            <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">KeyError</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">&quot;Variable </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2"> not found in ELF. &quot;</span>
+                    <span class="sa">f</span><span class="s2">&quot;Use backend.list_variables() to see available names.&quot;</span>
+                <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_variable_cache</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
+
+<div class="viewcode-block" id="X2CScopeBackend.list_variables">
+<a class="viewcode-back" href="../../../api/backends.html#pymcaf.backends.x2cscope.X2CScopeBackend.list_variables">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">list_variables</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Return all variable names available in the loaded ELF.&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_x2c</span><span class="o">.</span><span class="n">list_variables</span><span class="p">()</span></div>
+
+
+    <span class="c1"># ── Backend ABC implementation ────────────────────────────────────</span>
+
+<div class="viewcode-block" id="X2CScopeBackend.read_variable">
+<a class="viewcode-back" href="../../../api/backends.html#pymcaf.backends.x2cscope.X2CScopeBackend.read_variable">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">read_variable</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">float</span><span class="p">:</span>
+        <span class="n">value</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_variable</span><span class="p">(</span><span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">get_value</span><span class="p">()</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">&quot;Read  </span><span class="si">%s</span><span class="s2"> = </span><span class="si">%s</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">value</span></div>
+
+
+<div class="viewcode-block" id="X2CScopeBackend.write_variable">
+<a class="viewcode-back" href="../../../api/backends.html#pymcaf.backends.x2cscope.X2CScopeBackend.write_variable">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">write_variable</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_get_variable</span><span class="p">(</span><span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">set_value</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">&quot;Wrote </span><span class="si">%s</span><span class="s2"> = </span><span class="si">%s</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="X2CScopeBackend.disconnect">
+<a class="viewcode-back" href="../../../api/backends.html#pymcaf.backends.x2cscope.X2CScopeBackend.disconnect">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">disconnect</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_x2c</span><span class="o">.</span><span class="n">disconnect</span><span class="p">()</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Disconnected from </span><span class="si">%s</span><span class="s2">&quot;</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_port</span><span class="p">)</span></div>
+
+
+    <span class="c1"># ── Scope operations ──────────────────────────────────────────────</span>
+
+<div class="viewcode-block" id="X2CScopeBackend.clear_scope_channels">
+<a class="viewcode-back" href="../../../api/backends.html#pymcaf.backends.x2cscope.X2CScopeBackend.clear_scope_channels">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">clear_scope_channels</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_x2c</span><span class="o">.</span><span class="n">clear_all_scope_channel</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="X2CScopeBackend.add_scope_channel">
+<a class="viewcode-back" href="../../../api/backends.html#pymcaf.backends.x2cscope.X2CScopeBackend.add_scope_channel">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">add_scope_channel</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">var</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_variable</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_x2c</span><span class="o">.</span><span class="n">add_scope_channel</span><span class="p">(</span><span class="n">var</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="X2CScopeBackend.set_scope_trigger">
+<a class="viewcode-back" href="../../../api/backends.html#pymcaf.backends.x2cscope.X2CScopeBackend.set_scope_trigger">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">set_scope_trigger</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">channel_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+        <span class="n">level</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+        <span class="n">mode</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
+        <span class="n">delay</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+        <span class="n">edge</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">pyx2cscope.x2cscope</span><span class="w"> </span><span class="kn">import</span> <span class="n">TriggerConfig</span>
+
+        <span class="n">var</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_variable</span><span class="p">(</span><span class="n">channel_name</span><span class="p">)</span>
+        <span class="n">config</span> <span class="o">=</span> <span class="n">TriggerConfig</span><span class="p">(</span>
+            <span class="n">variable</span><span class="o">=</span><span class="n">var</span><span class="p">,</span>
+            <span class="n">trigger_level</span><span class="o">=</span><span class="n">level</span><span class="p">,</span>
+            <span class="n">trigger_mode</span><span class="o">=</span><span class="n">mode</span><span class="p">,</span>
+            <span class="n">trigger_delay</span><span class="o">=</span><span class="n">delay</span><span class="p">,</span>
+            <span class="n">trigger_edge</span><span class="o">=</span><span class="n">edge</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_x2c</span><span class="o">.</span><span class="n">set_scope_trigger</span><span class="p">(</span><span class="n">config</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="X2CScopeBackend.reset_scope_trigger">
+<a class="viewcode-back" href="../../../api/backends.html#pymcaf.backends.x2cscope.X2CScopeBackend.reset_scope_trigger">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">reset_scope_trigger</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_x2c</span><span class="o">.</span><span class="n">reset_scope_trigger</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="X2CScopeBackend.set_sample_time">
+<a class="viewcode-back" href="../../../api/backends.html#pymcaf.backends.x2cscope.X2CScopeBackend.set_sample_time">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">set_sample_time</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">prescaler</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_x2c</span><span class="o">.</span><span class="n">set_sample_time</span><span class="p">(</span><span class="n">prescaler</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="X2CScopeBackend.request_scope_data">
+<a class="viewcode-back" href="../../../api/backends.html#pymcaf.backends.x2cscope.X2CScopeBackend.request_scope_data">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">request_scope_data</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_x2c</span><span class="o">.</span><span class="n">request_scope_data</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="X2CScopeBackend.is_scope_data_ready">
+<a class="viewcode-back" href="../../../api/backends.html#pymcaf.backends.x2cscope.X2CScopeBackend.is_scope_data_ready">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">is_scope_data_ready</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_x2c</span><span class="o">.</span><span class="n">is_scope_data_ready</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="X2CScopeBackend.get_scope_channel_data">
+<a class="viewcode-back" href="../../../api/backends.html#pymcaf.backends.x2cscope.X2CScopeBackend.get_scope_channel_data">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_scope_channel_data</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]]:</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_x2c</span><span class="o">.</span><span class="n">get_scope_channel_data</span><span class="p">(</span><span class="n">valid_data</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">(</span>
+            <span class="sa">f</span><span class="s2">&quot;X2CScopeBackend(port=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_port</span><span class="si">!r}</span><span class="s2">, &quot;</span>
+            <span class="sa">f</span><span class="s2">&quot;elf=</span><span class="si">{</span><span class="n">Path</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_elf_file</span><span class="p">)</span><span class="o">.</span><span class="n">name</span><span class="si">!r}</span><span class="s2">)&quot;</span>
+        <span class="p">)</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024-2026, Microchip Technology, Inc..</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

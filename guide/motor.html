@@ -1,0 +1,442 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Motor Variables &mdash; pymcaf 0.1.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+
+  
+    <link rel="canonical" href="https://gmrozek-mchp.github.io/pymcaf/guide/motor.html" />
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=01f34227"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Test Harness" href="test_harness.html" />
+    <link rel="prev" title="Connection" href="connection.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            pymcaf
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../quickstart.html">Quick Start</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">User Guide</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="connection.html">Connection</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Motor Variables</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#measured-signals-read-only">Measured signals (read-only)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#command-signals">Command signals</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#duty-cycles">Duty cycles</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pi-gains">PI gains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#variable-identifiers">Variable identifiers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#reference-frames">Reference frames</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="test_harness.html">Test Harness</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scope.html">Scope Capture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="custom_backend.html">Custom Backends</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../api/index.html">API Reference</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">pymcaf</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">User Guide</a></li>
+      <li class="breadcrumb-item active">Motor Variables</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/guide/motor.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="motor-variables">
+<h1>Motor Variables<a class="headerlink" href="#motor-variables" title="Link to this heading"></a></h1>
+<p>The <code class="xref py py-class docutils literal notranslate"><span class="pre">Motor</span></code> class provides typed, property-based access to
+MCAF motor control variables.  All values are in engineering units.  Access
+it via <code class="xref py py-attr docutils literal notranslate"><span class="pre">conn.motor</span></code>.</p>
+<p>Each compound signal (dq, alpha-beta, abc) is available as both a compound
+property returning a structured type and as individual scalar properties
+for per-component access:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Compound access -- reads both axes in one call</span>
+<span class="n">idq</span> <span class="o">=</span> <span class="n">motor</span><span class="o">.</span><span class="n">idq</span>          <span class="c1"># DQPair(d=..., q=...)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">idq</span><span class="o">.</span><span class="n">d</span><span class="p">,</span> <span class="n">idq</span><span class="o">.</span><span class="n">q</span><span class="p">)</span>
+
+<span class="c1"># Individual access -- reads a single axis</span>
+<span class="n">iq</span> <span class="o">=</span> <span class="n">motor</span><span class="o">.</span><span class="n">idq_q</span>          <span class="c1"># float</span>
+<span class="n">motor</span><span class="o">.</span><span class="n">idq_cmd_raw_q</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="c1"># write just q-axis</span>
+</pre></div>
+</div>
+<section id="measured-signals-read-only">
+<h2>Measured signals (read-only)<a class="headerlink" href="#measured-signals-read-only" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 30.0%" />
+<col style="width: 15.0%" />
+<col style="width: 55.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Property</p></th>
+<th class="head"><p>Units</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="xref py py-attr docutils literal notranslate"><span class="pre">idq</span></code></p></td>
+<td><p>Amps</p></td>
+<td><p>Measured dq-frame current (DQPair)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="xref py py-attr docutils literal notranslate"><span class="pre">idq_d</span></code>, <code class="xref py py-attr docutils literal notranslate"><span class="pre">idq_q</span></code></p></td>
+<td><p>Amps</p></td>
+<td><p>Measured d/q-axis current (individual)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="xref py py-attr docutils literal notranslate"><span class="pre">ialphabeta</span></code></p></td>
+<td><p>Amps</p></td>
+<td><p>Measured stationary-frame current (AlphaBetaPair)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="xref py py-attr docutils literal notranslate"><span class="pre">ialphabeta_alpha</span></code>, <code class="xref py py-attr docutils literal notranslate"><span class="pre">ialphabeta_beta</span></code></p></td>
+<td><p>Amps</p></td>
+<td><p>Measured alpha/beta-axis current (individual)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="xref py py-attr docutils literal notranslate"><span class="pre">iabc</span></code></p></td>
+<td><p>Amps</p></td>
+<td><p>Measured three-phase current (ABCTriple)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="xref py py-attr docutils literal notranslate"><span class="pre">iabc_a</span></code>, <code class="xref py py-attr docutils literal notranslate"><span class="pre">iabc_b</span></code>, <code class="xref py py-attr docutils literal notranslate"><span class="pre">iabc_c</span></code></p></td>
+<td><p>Amps</p></td>
+<td><p>Measured phase-A/B/C current (individual)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="xref py py-attr docutils literal notranslate"><span class="pre">vdq</span></code></p></td>
+<td><p>Volts</p></td>
+<td><p>Output dq-frame voltage (DQPair)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="xref py py-attr docutils literal notranslate"><span class="pre">vdq_d</span></code>, <code class="xref py py-attr docutils literal notranslate"><span class="pre">vdq_q</span></code></p></td>
+<td><p>Volts</p></td>
+<td><p>Output d/q-axis voltage (individual)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="xref py py-attr docutils literal notranslate"><span class="pre">valphabeta</span></code></p></td>
+<td><p>Volts</p></td>
+<td><p>Output stationary-frame voltage (AlphaBetaPair)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="xref py py-attr docutils literal notranslate"><span class="pre">valphabeta_alpha</span></code>, <code class="xref py py-attr docutils literal notranslate"><span class="pre">valphabeta_beta</span></code></p></td>
+<td><p>Volts</p></td>
+<td><p>Output alpha/beta-axis voltage (individual)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="xref py py-attr docutils literal notranslate"><span class="pre">vabc</span></code></p></td>
+<td><p>Volts</p></td>
+<td><p>Desired phase voltages (ABCTriple)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="xref py py-attr docutils literal notranslate"><span class="pre">vabc_a</span></code>, <code class="xref py py-attr docutils literal notranslate"><span class="pre">vabc_b</span></code>, <code class="xref py py-attr docutils literal notranslate"><span class="pre">vabc_c</span></code></p></td>
+<td><p>Volts</p></td>
+<td><p>Desired phase-A/B/C voltage (individual)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="xref py py-attr docutils literal notranslate"><span class="pre">omega</span></code></p></td>
+<td><p>RPM</p></td>
+<td><p>Estimated motor velocity</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="xref py py-attr docutils literal notranslate"><span class="pre">theta_electrical</span></code></p></td>
+<td><p>degrees</p></td>
+<td><p>Electrical angle (0–360)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="xref py py-attr docutils literal notranslate"><span class="pre">vdc</span></code></p></td>
+<td><p>Volts</p></td>
+<td><p>DC link voltage</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="xref py py-attr docutils literal notranslate"><span class="pre">state</span></code></p></td>
+<td><p>–</p></td>
+<td><p>State machine state (<code class="xref py py-class docutils literal notranslate"><span class="pre">MotorState</span></code>)</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="command-signals">
+<h2>Command signals<a class="headerlink" href="#command-signals" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 30.0%" />
+<col style="width: 15.0%" />
+<col style="width: 55.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Property</p></th>
+<th class="head"><p>Units</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="xref py py-attr docutils literal notranslate"><span class="pre">idq_cmd_raw</span></code></p></td>
+<td><p>Amps</p></td>
+<td><p>Current command pre-perturbation (DQPair, read/write)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="xref py py-attr docutils literal notranslate"><span class="pre">idq_cmd_raw_d</span></code>, <code class="xref py py-attr docutils literal notranslate"><span class="pre">idq_cmd_raw_q</span></code></p></td>
+<td><p>Amps</p></td>
+<td><p>D/Q-axis current command pre-perturbation (individual, read/write)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="xref py py-attr docutils literal notranslate"><span class="pre">idq_cmd</span></code></p></td>
+<td><p>Amps</p></td>
+<td><p>Current command post-perturbation (DQPair, read-only)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="xref py py-attr docutils literal notranslate"><span class="pre">idq_cmd_d</span></code>, <code class="xref py py-attr docutils literal notranslate"><span class="pre">idq_cmd_q</span></code></p></td>
+<td><p>Amps</p></td>
+<td><p>D/Q-axis current command post-perturbation (individual, read-only)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="xref py py-attr docutils literal notranslate"><span class="pre">vdq_cmd</span></code></p></td>
+<td><p>Volts</p></td>
+<td><p>Voltage command (DQPair, read/write)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="xref py py-attr docutils literal notranslate"><span class="pre">vdq_cmd_d</span></code>, <code class="xref py py-attr docutils literal notranslate"><span class="pre">vdq_cmd_q</span></code></p></td>
+<td><p>Volts</p></td>
+<td><p>D/Q-axis voltage command (individual, read/write)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="xref py py-attr docutils literal notranslate"><span class="pre">velocity_cmd</span></code></p></td>
+<td><p>RPM</p></td>
+<td><p>Velocity command (read/write)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="xref py py-attr docutils literal notranslate"><span class="pre">velocity_cmd_rate_limited</span></code></p></td>
+<td><p>RPM</p></td>
+<td><p>Rate-limited velocity command (read-only)</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="duty-cycles">
+<h2>Duty cycles<a class="headerlink" href="#duty-cycles" title="Link to this heading"></a></h2>
+<p>Duty cycles are fractional values from 0.0 to 1.0.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 30.0%" />
+<col style="width: 70.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Property</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="xref py py-attr docutils literal notranslate"><span class="pre">dabc_raw</span></code></p></td>
+<td><p>Before dead-time compensation, ZSM, and clipping (ABCTriple)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="xref py py-attr docutils literal notranslate"><span class="pre">dabc_raw_a</span></code>, <code class="xref py py-attr docutils literal notranslate"><span class="pre">dabc_raw_b</span></code>, <code class="xref py py-attr docutils literal notranslate"><span class="pre">dabc_raw_c</span></code></p></td>
+<td><p>Individual phase duty cycles before dead-time comp</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="xref py py-attr docutils literal notranslate"><span class="pre">dabc_unshifted</span></code></p></td>
+<td><p>After dead-time comp, before ZSM and clipping (ABCTriple)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="xref py py-attr docutils literal notranslate"><span class="pre">dabc_unshifted_a</span></code>, <code class="xref py py-attr docutils literal notranslate"><span class="pre">dabc_unshifted_b</span></code>, <code class="xref py py-attr docutils literal notranslate"><span class="pre">dabc_unshifted_c</span></code></p></td>
+<td><p>Individual phase duty cycles after dead-time comp</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="xref py py-attr docutils literal notranslate"><span class="pre">dabc</span></code></p></td>
+<td><p>Final duty cycles (ABCTriple, read/write)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="xref py py-attr docutils literal notranslate"><span class="pre">dabc_a</span></code>, <code class="xref py py-attr docutils literal notranslate"><span class="pre">dabc_b</span></code>, <code class="xref py py-attr docutils literal notranslate"><span class="pre">dabc_c</span></code></p></td>
+<td><p>Individual final phase duty cycles (read/write)</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="pi-gains">
+<h2>PI gains<a class="headerlink" href="#pi-gains" title="Link to this heading"></a></h2>
+<p>PI gains are individual float properties, consistent with all other motor
+parameters.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 30.0%" />
+<col style="width: 20.0%" />
+<col style="width: 50.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Property</p></th>
+<th class="head"><p>Units</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="xref py py-attr docutils literal notranslate"><span class="pre">current_kp_d</span></code></p></td>
+<td><p>V/A</p></td>
+<td><p>D-axis current loop proportional gain (read/write)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="xref py py-attr docutils literal notranslate"><span class="pre">current_ki_d</span></code></p></td>
+<td><p>V/A/s</p></td>
+<td><p>D-axis current loop integral gain (read/write)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="xref py py-attr docutils literal notranslate"><span class="pre">current_kp_q</span></code></p></td>
+<td><p>V/A</p></td>
+<td><p>Q-axis current loop proportional gain (read/write)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="xref py py-attr docutils literal notranslate"><span class="pre">current_ki_q</span></code></p></td>
+<td><p>V/A/s</p></td>
+<td><p>Q-axis current loop integral gain (read/write)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="xref py py-attr docutils literal notranslate"><span class="pre">velocity_kp</span></code></p></td>
+<td><p>A/(rad/s)</p></td>
+<td><p>Velocity loop proportional gain (read/write)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="xref py py-attr docutils literal notranslate"><span class="pre">velocity_ki</span></code></p></td>
+<td><p>A/rad</p></td>
+<td><p>Velocity loop integral gain (read/write)</p></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Current loop (per-axis)</span>
+<span class="n">kp</span> <span class="o">=</span> <span class="n">motor</span><span class="o">.</span><span class="n">current_kp_q</span>          <span class="c1"># read</span>
+<span class="n">motor</span><span class="o">.</span><span class="n">current_kp_q</span> <span class="o">=</span> <span class="mf">0.5</span>         <span class="c1"># write</span>
+<span class="n">motor</span><span class="o">.</span><span class="n">current_ki_q</span> <span class="o">=</span> <span class="mf">100.0</span>
+
+<span class="c1"># Set both axes to the same value</span>
+<span class="n">motor</span><span class="o">.</span><span class="n">current_kp_d</span> <span class="o">=</span> <span class="mf">0.5</span>
+<span class="n">motor</span><span class="o">.</span><span class="n">current_kp_q</span> <span class="o">=</span> <span class="mf">0.5</span>
+<span class="n">motor</span><span class="o">.</span><span class="n">current_ki_d</span> <span class="o">=</span> <span class="mf">100.0</span>
+<span class="n">motor</span><span class="o">.</span><span class="n">current_ki_q</span> <span class="o">=</span> <span class="mf">100.0</span>
+
+<span class="c1"># Velocity loop</span>
+<span class="n">kp</span> <span class="o">=</span> <span class="n">motor</span><span class="o">.</span><span class="n">velocity_kp</span>
+<span class="n">motor</span><span class="o">.</span><span class="n">velocity_kp</span> <span class="o">=</span> <span class="mf">0.01</span>
+<span class="n">motor</span><span class="o">.</span><span class="n">velocity_ki</span> <span class="o">=</span> <span class="mf">0.5</span>
+</pre></div>
+</div>
+</section>
+<section id="variable-identifiers">
+<h2>Variable identifiers<a class="headerlink" href="#variable-identifiers" title="Link to this heading"></a></h2>
+<p>The <code class="docutils literal notranslate"><span class="pre">Motor</span></code> class exposes public constants that map generic motor control
+names to framework-specific firmware variable identifiers.  These are useful
+when configuring scope channels or other tools that need to reference
+firmware variables by name:</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 35.0%" />
+<col style="width: 65.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Constant</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="xref py py-attr docutils literal notranslate"><span class="pre">VAR_CURRENT_DQ_D</span></code></p></td>
+<td><p>Measured d-axis current</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="xref py py-attr docutils literal notranslate"><span class="pre">VAR_CURRENT_DQ_Q</span></code></p></td>
+<td><p>Measured q-axis current</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="xref py py-attr docutils literal notranslate"><span class="pre">VAR_CURRENT_CMD_DQ_D</span></code></p></td>
+<td><p>d-axis current command (post-perturbation)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="xref py py-attr docutils literal notranslate"><span class="pre">VAR_CURRENT_CMD_DQ_Q</span></code></p></td>
+<td><p>q-axis current command (post-perturbation)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="xref py py-attr docutils literal notranslate"><span class="pre">VAR_VOLTAGE_DQ_D</span></code></p></td>
+<td><p>d-axis output voltage</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="xref py py-attr docutils literal notranslate"><span class="pre">VAR_VOLTAGE_DQ_Q</span></code></p></td>
+<td><p>q-axis output voltage</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="xref py py-attr docutils literal notranslate"><span class="pre">VAR_VELOCITY</span></code></p></td>
+<td><p>Estimated electrical velocity</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="xref py py-attr docutils literal notranslate"><span class="pre">VAR_VELOCITY_CMD</span></code></p></td>
+<td><p>Velocity command (user input)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="xref py py-attr docutils literal notranslate"><span class="pre">VAR_VELOCITY_REF</span></code></p></td>
+<td><p>Velocity reference to speed controller (post rate-limiting)</p></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pymcaf.motor</span><span class="w"> </span><span class="kn">import</span> <span class="n">Motor</span>
+
+<span class="c1"># Use constants to configure scope channels</span>
+<span class="n">scope</span><span class="o">.</span><span class="n">add_channel</span><span class="p">(</span><span class="n">Motor</span><span class="o">.</span><span class="n">VAR_CURRENT_DQ_Q</span><span class="p">)</span>
+<span class="n">scope</span><span class="o">.</span><span class="n">add_channel</span><span class="p">(</span><span class="n">Motor</span><span class="o">.</span><span class="n">VAR_CURRENT_CMD_DQ_Q</span><span class="p">)</span>
+
+<span class="c1"># Set trigger on the current command</span>
+<span class="n">scope</span><span class="o">.</span><span class="n">set_trigger</span><span class="p">(</span><span class="n">Motor</span><span class="o">.</span><span class="n">VAR_CURRENT_CMD_DQ_Q</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="mi">1000</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>These constants use generic motor control vocabulary so that other SDKs
+(e.g. a future Qspin SDK) can expose the same constant names with their
+own framework-specific values.</p>
+</section>
+<section id="reference-frames">
+<h2>Reference frames<a class="headerlink" href="#reference-frames" title="Link to this heading"></a></h2>
+<p>pymcaf uses standard FOC reference-frame terminology:</p>
+<ul class="simple">
+<li><p><strong>dq</strong> – synchronous (rotating) frame, aligned with the rotor flux</p></li>
+<li><p><strong>alpha-beta</strong> – stationary frame (Clarke transform output)</p></li>
+<li><p><strong>abc</strong> – three-phase quantities (phase A, B, C)</p></li>
+</ul>
+<p>All reference-frame conversions happen inside the firmware; pymcaf reads
+the result of each transform stage.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="connection.html" class="btn btn-neutral float-left" title="Connection" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="test_harness.html" class="btn btn-neutral float-right" title="Test Harness" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024-2026, Microchip Technology, Inc..</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

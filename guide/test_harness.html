@@ -1,0 +1,266 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Test Harness &mdash; pymcaf 0.1.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+
+  
+    <link rel="canonical" href="https://gmrozek-mchp.github.io/pymcaf/guide/test_harness.html" />
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=01f34227"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Scope Capture" href="scope.html" />
+    <link rel="prev" title="Motor Variables" href="motor.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            pymcaf
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../quickstart.html">Quick Start</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">User Guide</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="connection.html">Connection</a></li>
+<li class="toctree-l2"><a class="reference internal" href="motor.html">Motor Variables</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Test Harness</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#guard-management">Guard management</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#operating-modes">Operating modes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#mode-entry-exit-procedures">Mode entry/exit procedures</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#override-flags">Override flags</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#forced-state-transitions">Forced state transitions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#symmetric-perturbation-square-wave">Symmetric perturbation (square wave)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#asymmetric-perturbation">Asymmetric perturbation</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="scope.html">Scope Capture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="custom_backend.html">Custom Backends</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../api/index.html">API Reference</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">pymcaf</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">User Guide</a></li>
+      <li class="breadcrumb-item active">Test Harness</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/guide/test_harness.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="test-harness">
+<h1>Test Harness<a class="headerlink" href="#test-harness" title="Link to this heading"></a></h1>
+<p>The <code class="xref py py-class docutils literal notranslate"><span class="pre">TestHarness</span></code> class provides access to MCAF’s built-in
+test modes for accretive testing of motor control firmware.  Access it via
+<code class="xref py py-attr docutils literal notranslate"><span class="pre">conn.test_harness</span></code>.</p>
+<p>For background on MCAF test harness design, see the
+<a class="reference external" href="https://microchiptech.github.io/mcaf-doc/9.0.1/components/testharness.html">MCAF Test Harness documentation</a>.</p>
+<section id="guard-management">
+<h2>Guard management<a class="headerlink" href="#guard-management" title="Link to this heading"></a></h2>
+<p>The test harness guard prevents accidental activation of test modes.  You
+must enable it before using any test harness features:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">th</span> <span class="o">=</span> <span class="n">conn</span><span class="o">.</span><span class="n">test_harness</span>
+
+<span class="c1"># Enable guard with automatic timeout refresh (background thread)</span>
+<span class="n">th</span><span class="o">.</span><span class="n">enable_guard</span><span class="p">()</span>
+
+<span class="c1"># ... use test harness ...</span>
+
+<span class="c1"># Disable guard when done</span>
+<span class="n">th</span><span class="o">.</span><span class="n">disable_guard</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>The guard uses a key/timeout mechanism.  When enabled, pymcaf starts a
+background thread that periodically writes <code class="docutils literal notranslate"><span class="pre">GUARD_TIMEOUT_MAX</span></code> to prevent
+the firmware from resetting the guard.</p>
+</section>
+<section id="operating-modes">
+<h2>Operating modes<a class="headerlink" href="#operating-modes" title="Link to this heading"></a></h2>
+<p>MCAF supports several operating modes for accretive testing:</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 30.0%" />
+<col style="width: 70.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Mode</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">OperatingMode.DISABLED</span></code></p></td>
+<td><p>Output transistors off; feedback computations still run</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">OperatingMode.FORCE_VOLTAGE_DQ</span></code></p></td>
+<td><p>Open-loop voltage control in the dq frame</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">OperatingMode.FORCE_CURRENT</span></code></p></td>
+<td><p>Current (torque) control mode</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">OperatingMode.NORMAL</span></code></p></td>
+<td><p>Normal velocity control</p></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pymcaf</span><span class="w"> </span><span class="kn">import</span> <span class="n">OperatingMode</span>
+
+<span class="n">th</span><span class="o">.</span><span class="n">operating_mode</span> <span class="o">=</span> <span class="n">OperatingMode</span><span class="o">.</span><span class="n">FORCE_CURRENT</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">th</span><span class="o">.</span><span class="n">operating_mode</span><span class="p">)</span>  <span class="c1"># OperatingMode.FORCE_CURRENT</span>
+</pre></div>
+</div>
+</section>
+<section id="mode-entry-exit-procedures">
+<h2>Mode entry/exit procedures<a class="headerlink" href="#mode-entry-exit-procedures" title="Link to this heading"></a></h2>
+<p>The test harness provides convenience methods that follow the documented
+MCAF mode entry procedures:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Enter current control test mode (OM_DISABLED -&gt; OM_FORCE_CURRENT)</span>
+<span class="n">th</span><span class="o">.</span><span class="n">enter_current_mode</span><span class="p">()</span>
+
+<span class="c1"># Enter open-loop voltage mode (OM_DISABLED -&gt; OM_FORCE_VOLTAGE_DQ)</span>
+<span class="n">th</span><span class="o">.</span><span class="n">enter_force_voltage_mode</span><span class="p">()</span>
+
+<span class="c1"># Enter velocity override mode (sets override flag, stays in OM_NORMAL)</span>
+<span class="n">th</span><span class="o">.</span><span class="n">enter_velocity_override_mode</span><span class="p">()</span>
+
+<span class="c1"># Return to normal operation</span>
+<span class="n">th</span><span class="o">.</span><span class="n">exit_to_normal</span><span class="p">()</span>
+</pre></div>
+</div>
+</section>
+<section id="override-flags">
+<h2>Override flags<a class="headerlink" href="#override-flags" title="Link to this heading"></a></h2>
+<p>Override flags control whether specific features use their normal input
+or a test override:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Set individual flags by name</span>
+<span class="n">th</span><span class="o">.</span><span class="n">set_override_flags</span><span class="p">(</span>
+    <span class="n">velocity_command</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="n">commutation</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="n">stall_detection</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="c1"># Read the raw override bitfield</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;overrides = 0x</span><span class="si">{</span><span class="n">th</span><span class="o">.</span><span class="n">overrides</span><span class="si">:</span><span class="s2">04X</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="forced-state-transitions">
+<h2>Forced state transitions<a class="headerlink" href="#forced-state-transitions" title="Link to this heading"></a></h2>
+<p>Force state machine transitions without using hardware buttons:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pymcaf</span><span class="w"> </span><span class="kn">import</span> <span class="n">ForceState</span>
+
+<span class="n">th</span><span class="o">.</span><span class="n">force_state</span><span class="p">(</span><span class="n">ForceState</span><span class="o">.</span><span class="n">RUN</span><span class="p">)</span>    <span class="c1"># equivalent to pressing &quot;start&quot;</span>
+<span class="n">th</span><span class="o">.</span><span class="n">force_state</span><span class="p">(</span><span class="n">ForceState</span><span class="o">.</span><span class="n">STOP</span><span class="p">)</span>   <span class="c1"># equivalent to pressing &quot;stop&quot;</span>
+</pre></div>
+</div>
+</section>
+<section id="symmetric-perturbation-square-wave">
+<h2>Symmetric perturbation (square wave)<a class="headerlink" href="#symmetric-perturbation-square-wave" title="Link to this heading"></a></h2>
+<p>The <code class="xref py py-attr docutils literal notranslate"><span class="pre">sqwave</span></code> sub-object configures a square-wave
+perturbation signal:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pymcaf</span><span class="w"> </span><span class="kn">import</span> <span class="n">DQPair</span>
+
+<span class="n">th</span><span class="o">.</span><span class="n">sqwave</span><span class="o">.</span><span class="n">halfperiod</span> <span class="o">=</span> <span class="mi">10</span>                        <span class="c1"># PWM cycles</span>
+<span class="n">th</span><span class="o">.</span><span class="n">sqwave</span><span class="o">.</span><span class="n">idq_amplitude</span> <span class="o">=</span> <span class="n">DQPair</span><span class="p">(</span><span class="n">d</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">q</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>  <span class="c1"># 0.5 A q-axis</span>
+<span class="n">th</span><span class="o">.</span><span class="n">sqwave</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
+
+<span class="c1"># ... capture step response ...</span>
+
+<span class="n">th</span><span class="o">.</span><span class="n">sqwave</span><span class="o">.</span><span class="n">stop</span><span class="p">()</span>
+</pre></div>
+</div>
+</section>
+<section id="asymmetric-perturbation">
+<h2>Asymmetric perturbation<a class="headerlink" href="#asymmetric-perturbation" title="Link to this heading"></a></h2>
+<p>The <code class="xref py py-attr docutils literal notranslate"><span class="pre">asymmetric</span></code> sub-object configures an
+asymmetric pulse waveform with two independently timed phases:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">phase0</span> <span class="o">=</span> <span class="n">th</span><span class="o">.</span><span class="n">asymmetric</span><span class="o">.</span><span class="n">phase</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">phase0</span><span class="o">.</span><span class="n">duration</span> <span class="o">=</span> <span class="mi">8</span>
+<span class="n">phase0</span><span class="o">.</span><span class="n">idq</span> <span class="o">=</span> <span class="n">DQPair</span><span class="p">(</span><span class="n">d</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">q</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
+
+<span class="n">phase1</span> <span class="o">=</span> <span class="n">th</span><span class="o">.</span><span class="n">asymmetric</span><span class="o">.</span><span class="n">phase</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">phase1</span><span class="o">.</span><span class="n">duration</span> <span class="o">=</span> <span class="mi">12</span>
+<span class="n">phase1</span><span class="o">.</span><span class="n">idq</span> <span class="o">=</span> <span class="n">DQPair</span><span class="p">(</span><span class="n">d</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">q</span><span class="o">=-</span><span class="mf">0.4</span><span class="p">)</span>
+
+<span class="n">th</span><span class="o">.</span><span class="n">asymmetric</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>Autostepping and autobalance are also available – see
+<code class="xref py py-class docutils literal notranslate"><span class="pre">AsymmetricPerturbation</span></code> for details.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="motor.html" class="btn btn-neutral float-left" title="Motor Variables" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="scope.html" class="btn btn-neutral float-right" title="Scope Capture" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024-2026, Microchip Technology, Inc..</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

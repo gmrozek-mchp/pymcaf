@@ -1,0 +1,227 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quick Start &mdash; pymcaf 0.1.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+
+  
+    <link rel="canonical" href="https://gmrozek-mchp.github.io/pymcaf/quickstart.html" />
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=01f34227"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="User Guide" href="guide/index.html" />
+    <link rel="prev" title="Installation" href="installation.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            pymcaf
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Quick Start</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#connecting">Connecting</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#reading-motor-variables">Reading motor variables</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#writing-commands">Writing commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pi-gains">PI gains</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#test-harness">Test harness</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#disconnecting">Disconnecting</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="guide/index.html">User Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api/index.html">API Reference</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">pymcaf</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Quick Start</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/quickstart.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="quick-start">
+<h1>Quick Start<a class="headerlink" href="#quick-start" title="Link to this heading"></a></h1>
+<p>This guide walks through the basics: connecting to hardware, reading motor
+variables, writing commands, and using the test harness.</p>
+<section id="connecting">
+<h2>Connecting<a class="headerlink" href="#connecting" title="Link to this heading"></a></h2>
+<p>Use the <code class="xref py py-meth docutils literal notranslate"><span class="pre">via_x2cscope()</span></code> factory to connect over
+UART using pyX2Cscope:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pymcaf</span><span class="w"> </span><span class="kn">import</span> <span class="n">Connection</span>
+
+<span class="n">conn</span> <span class="o">=</span> <span class="n">Connection</span><span class="o">.</span><span class="n">via_x2cscope</span><span class="p">(</span>
+    <span class="n">port</span><span class="o">=</span><span class="s2">&quot;/dev/tty.usbmodem1&quot;</span><span class="p">,</span>   <span class="c1"># or &quot;COM3&quot; on Windows</span>
+    <span class="n">elf_file</span><span class="o">=</span><span class="s2">&quot;firmware.elf&quot;</span><span class="p">,</span>
+    <span class="n">parameters_json</span><span class="o">=</span><span class="s2">&quot;parameters.json&quot;</span><span class="p">,</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p>The <code class="docutils literal notranslate"><span class="pre">parameters_json</span></code> argument is optional but required for any method that
+converts between fixed-point and engineering units.</p>
+</section>
+<section id="reading-motor-variables">
+<h2>Reading motor variables<a class="headerlink" href="#reading-motor-variables" title="Link to this heading"></a></h2>
+<p>The <code class="xref py py-attr docutils literal notranslate"><span class="pre">motor</span></code> property returns a
+<code class="xref py py-class docutils literal notranslate"><span class="pre">Motor</span></code> instance with typed properties for all motor control
+signals:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">motor</span> <span class="o">=</span> <span class="n">conn</span><span class="o">.</span><span class="n">motor</span>
+
+<span class="c1"># Read individual axis currents (Amps)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Iq = </span><span class="si">{</span><span class="n">motor</span><span class="o">.</span><span class="n">idq_q</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> A&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Id = </span><span class="si">{</span><span class="n">motor</span><span class="o">.</span><span class="n">idq_d</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> A&quot;</span><span class="p">)</span>
+
+<span class="c1"># Or read both axes at once via the compound property</span>
+<span class="n">idq</span> <span class="o">=</span> <span class="n">motor</span><span class="o">.</span><span class="n">idq</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Id = </span><span class="si">{</span><span class="n">idq</span><span class="o">.</span><span class="n">d</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> A, Iq = </span><span class="si">{</span><span class="n">idq</span><span class="o">.</span><span class="n">q</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> A&quot;</span><span class="p">)</span>
+
+<span class="c1"># Estimated velocity (RPM)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Speed = </span><span class="si">{</span><span class="n">motor</span><span class="o">.</span><span class="n">omega</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> RPM&quot;</span><span class="p">)</span>
+
+<span class="c1"># DC link voltage (Volts)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Vdc = </span><span class="si">{</span><span class="n">motor</span><span class="o">.</span><span class="n">vdc</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> V&quot;</span><span class="p">)</span>
+
+<span class="c1"># State machine state</span>
+<span class="n">state</span> <span class="o">=</span> <span class="n">motor</span><span class="o">.</span><span class="n">state</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;State = </span><span class="si">{</span><span class="n">state</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">state</span><span class="o">.</span><span class="n">value</span><span class="si">}</span><span class="s2">)&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="writing-commands">
+<h2>Writing commands<a class="headerlink" href="#writing-commands" title="Link to this heading"></a></h2>
+<p>Writable properties accept engineering-unit values:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Set q-axis current command (Amps)</span>
+<span class="n">motor</span><span class="o">.</span><span class="n">idq_cmd_raw_q</span> <span class="o">=</span> <span class="mf">0.5</span>
+
+<span class="c1"># Or set both axes at once via DQPair</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pymcaf</span><span class="w"> </span><span class="kn">import</span> <span class="n">DQPair</span>
+<span class="n">motor</span><span class="o">.</span><span class="n">idq_cmd_raw</span> <span class="o">=</span> <span class="n">DQPair</span><span class="p">(</span><span class="n">d</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">q</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+
+<span class="c1"># Set velocity command (RPM)</span>
+<span class="n">motor</span><span class="o">.</span><span class="n">velocity_cmd</span> <span class="o">=</span> <span class="mf">500.0</span>
+</pre></div>
+</div>
+</section>
+<section id="pi-gains">
+<h2>PI gains<a class="headerlink" href="#pi-gains" title="Link to this heading"></a></h2>
+<p>Read and write PI controller gains in engineering units:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Read q-axis current loop gains</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Kp = </span><span class="si">{</span><span class="n">motor</span><span class="o">.</span><span class="n">current_kp_q</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> V/A&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Ki = </span><span class="si">{</span><span class="n">motor</span><span class="o">.</span><span class="n">current_ki_q</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> V/A/s&quot;</span><span class="p">)</span>
+
+<span class="c1"># Write new gains</span>
+<span class="n">motor</span><span class="o">.</span><span class="n">current_kp_q</span> <span class="o">=</span> <span class="mf">0.5</span>
+<span class="n">motor</span><span class="o">.</span><span class="n">current_ki_q</span> <span class="o">=</span> <span class="mf">100.0</span>
+</pre></div>
+</div>
+</section>
+<section id="test-harness">
+<h2>Test harness<a class="headerlink" href="#test-harness" title="Link to this heading"></a></h2>
+<p>The <code class="xref py py-attr docutils literal notranslate"><span class="pre">test_harness</span></code> property provides guard
+management, operating mode control, and perturbation signals:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pymcaf</span><span class="w"> </span><span class="kn">import</span> <span class="n">OperatingMode</span>
+
+<span class="n">th</span> <span class="o">=</span> <span class="n">conn</span><span class="o">.</span><span class="n">test_harness</span>
+
+<span class="c1"># Enable the test harness guard (with automatic timeout refresh)</span>
+<span class="n">th</span><span class="o">.</span><span class="n">enable_guard</span><span class="p">()</span>
+
+<span class="c1"># Enter current control test mode</span>
+<span class="n">th</span><span class="o">.</span><span class="n">enter_current_mode</span><span class="p">()</span>
+
+<span class="c1"># Configure a square-wave current perturbation</span>
+<span class="n">th</span><span class="o">.</span><span class="n">sqwave</span><span class="o">.</span><span class="n">idq_amplitude</span> <span class="o">=</span> <span class="n">DQPair</span><span class="p">(</span><span class="n">d</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">q</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>  <span class="c1"># 0.5 A</span>
+<span class="n">th</span><span class="o">.</span><span class="n">sqwave</span><span class="o">.</span><span class="n">halfperiod</span> <span class="o">=</span> <span class="mi">10</span>  <span class="c1"># PWM cycles</span>
+<span class="n">th</span><span class="o">.</span><span class="n">sqwave</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
+
+<span class="c1"># ... run test ...</span>
+
+<span class="n">th</span><span class="o">.</span><span class="n">sqwave</span><span class="o">.</span><span class="n">stop</span><span class="p">()</span>
+<span class="n">th</span><span class="o">.</span><span class="n">exit_to_normal</span><span class="p">()</span>
+<span class="n">th</span><span class="o">.</span><span class="n">disable_guard</span><span class="p">()</span>
+</pre></div>
+</div>
+</section>
+<section id="disconnecting">
+<h2>Disconnecting<a class="headerlink" href="#disconnecting" title="Link to this heading"></a></h2>
+<p>Always disconnect when finished:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">conn</span><span class="o">.</span><span class="n">disconnect</span><span class="p">()</span>
+</pre></div>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="installation.html" class="btn btn-neutral float-left" title="Installation" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="guide/index.html" class="btn btn-neutral float-right" title="User Guide" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024-2026, Microchip Technology, Inc..</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

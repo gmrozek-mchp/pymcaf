@@ -1,0 +1,721 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pymcaf.motor &mdash; pymcaf 0.1.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+
+  
+    <link rel="canonical" href="https://gmrozek-mchp.github.io/pymcaf/_modules/pymcaf/motor.html" />
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=01f34227"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            pymcaf
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../quickstart.html">Quick Start</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../guide/index.html">User Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../api/index.html">API Reference</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">pymcaf</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">pymcaf.motor</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for pymcaf.motor</h1><div class="highlight"><pre>
+<span></span><span class="sd">&quot;&quot;&quot;Typed access to MCAF motor control variables.</span>
+
+<span class="sd">Provides a :class:`Motor` class with property-based read/write access</span>
+<span class="sd">to motor signals, commands, duty cycles, and PI gains -- all in</span>
+<span class="sd">engineering units (Amps, Volts, RPM, fractional duty cycle).</span>
+
+<span class="sd">Property names use generic FOC terminology.  MCAF-specific firmware</span>
+<span class="sd">variable paths are internal constants.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">pymcaf.constants</span><span class="w"> </span><span class="kn">import</span> <span class="n">MOTOR_STATES</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pymcaf.types</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">ABCTriple</span><span class="p">,</span>
+    <span class="n">AlphaBetaPair</span><span class="p">,</span>
+    <span class="n">DQPair</span><span class="p">,</span>
+    <span class="n">MotorState</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">pymcaf.connection</span><span class="w"> </span><span class="kn">import</span> <span class="n">Connection</span>
+
+<span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
+
+<span class="c1"># ── MCAF firmware variable paths (internal) ──────────────────────────</span>
+
+<span class="n">_VAR_IDQ_D</span> <span class="o">=</span> <span class="s2">&quot;motor.idq.d&quot;</span>
+<span class="n">_VAR_IDQ_Q</span> <span class="o">=</span> <span class="s2">&quot;motor.idq.q&quot;</span>
+<span class="n">_VAR_IALPHABETA_ALPHA</span> <span class="o">=</span> <span class="s2">&quot;motor.ialphabeta.alpha&quot;</span>
+<span class="n">_VAR_IALPHABETA_BETA</span> <span class="o">=</span> <span class="s2">&quot;motor.ialphabeta.beta&quot;</span>
+<span class="n">_VAR_IABC_A</span> <span class="o">=</span> <span class="s2">&quot;motor.iabc.a&quot;</span>
+<span class="n">_VAR_IABC_B</span> <span class="o">=</span> <span class="s2">&quot;motor.iabc.b&quot;</span>
+<span class="n">_VAR_IABC_C</span> <span class="o">=</span> <span class="s2">&quot;motor.iabc.c&quot;</span>
+
+<span class="n">_VAR_VDQ_D</span> <span class="o">=</span> <span class="s2">&quot;motor.vdq.d&quot;</span>
+<span class="n">_VAR_VDQ_Q</span> <span class="o">=</span> <span class="s2">&quot;motor.vdq.q&quot;</span>
+<span class="n">_VAR_VALPHABETA_ALPHA</span> <span class="o">=</span> <span class="s2">&quot;motor.valphabeta.alpha&quot;</span>
+<span class="n">_VAR_VALPHABETA_BETA</span> <span class="o">=</span> <span class="s2">&quot;motor.valphabeta.beta&quot;</span>
+<span class="n">_VAR_VABC_A</span> <span class="o">=</span> <span class="s2">&quot;motor.vabc.a&quot;</span>
+<span class="n">_VAR_VABC_B</span> <span class="o">=</span> <span class="s2">&quot;motor.vabc.b&quot;</span>
+<span class="n">_VAR_VABC_C</span> <span class="o">=</span> <span class="s2">&quot;motor.vabc.c&quot;</span>
+
+<span class="n">_VAR_IDQCMDRAW_D</span> <span class="o">=</span> <span class="s2">&quot;motor.idqCmdRaw.d&quot;</span>
+<span class="n">_VAR_IDQCMDRAW_Q</span> <span class="o">=</span> <span class="s2">&quot;motor.idqCmdRaw.q&quot;</span>
+<span class="n">_VAR_IDQCMD_D</span> <span class="o">=</span> <span class="s2">&quot;motor.idqCmd.d&quot;</span>
+<span class="n">_VAR_IDQCMD_Q</span> <span class="o">=</span> <span class="s2">&quot;motor.idqCmd.q&quot;</span>
+<span class="n">_VAR_VDQCMD_D</span> <span class="o">=</span> <span class="s2">&quot;motor.vdqCmd.d&quot;</span>
+<span class="n">_VAR_VDQCMD_Q</span> <span class="o">=</span> <span class="s2">&quot;motor.vdqCmd.q&quot;</span>
+
+<span class="n">_VAR_VELOCITY_CMD</span> <span class="o">=</span> <span class="s2">&quot;motor.velocityControl.velocityCmd&quot;</span>
+<span class="n">_VAR_VELOCITY_CMD_RL</span> <span class="o">=</span> <span class="s2">&quot;motor.velocityControl.velocityCmdRateLimited&quot;</span>
+<span class="n">_VAR_OMEGA_CMD</span> <span class="o">=</span> <span class="s2">&quot;motor.omegaCmd&quot;</span>
+<span class="n">_VAR_OMEGA_ELECTRICAL</span> <span class="o">=</span> <span class="s2">&quot;motor.omegaElectrical&quot;</span>
+<span class="n">_VAR_THETA_ELECTRICAL</span> <span class="o">=</span> <span class="s2">&quot;motor.thetaElectrical&quot;</span>
+
+<span class="n">_VAR_VDC</span> <span class="o">=</span> <span class="s2">&quot;systemData.vDC&quot;</span>
+<span class="n">_VAR_MOTOR_STATE</span> <span class="o">=</span> <span class="s2">&quot;motor.state&quot;</span>
+
+<span class="n">_VAR_DABC_RAW_A</span> <span class="o">=</span> <span class="s2">&quot;motor.dabcRaw.a&quot;</span>
+<span class="n">_VAR_DABC_RAW_B</span> <span class="o">=</span> <span class="s2">&quot;motor.dabcRaw.b&quot;</span>
+<span class="n">_VAR_DABC_RAW_C</span> <span class="o">=</span> <span class="s2">&quot;motor.dabcRaw.c&quot;</span>
+<span class="n">_VAR_DABC_UNSHIFTED_A</span> <span class="o">=</span> <span class="s2">&quot;motor.dabcUnshifted.a&quot;</span>
+<span class="n">_VAR_DABC_UNSHIFTED_B</span> <span class="o">=</span> <span class="s2">&quot;motor.dabcUnshifted.b&quot;</span>
+<span class="n">_VAR_DABC_UNSHIFTED_C</span> <span class="o">=</span> <span class="s2">&quot;motor.dabcUnshifted.c&quot;</span>
+<span class="n">_VAR_DABC_A</span> <span class="o">=</span> <span class="s2">&quot;motor.dabc.a&quot;</span>
+<span class="n">_VAR_DABC_B</span> <span class="o">=</span> <span class="s2">&quot;motor.dabc.b&quot;</span>
+<span class="n">_VAR_DABC_C</span> <span class="o">=</span> <span class="s2">&quot;motor.dabc.c&quot;</span>
+
+<span class="c1"># PI gain variable paths per axis</span>
+<span class="n">_CURRENT_GAIN_VARS</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">&quot;d&quot;</span><span class="p">:</span> <span class="p">{</span>
+        <span class="s2">&quot;kp&quot;</span><span class="p">:</span> <span class="s2">&quot;motor.idCtrl.kp&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;ki&quot;</span><span class="p">:</span> <span class="s2">&quot;motor.idCtrl.ki&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;nkp&quot;</span><span class="p">:</span> <span class="s2">&quot;motor.idCtrl.nkp&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;nki&quot;</span><span class="p">:</span> <span class="s2">&quot;motor.idCtrl.nki&quot;</span><span class="p">,</span>
+    <span class="p">},</span>
+    <span class="s2">&quot;q&quot;</span><span class="p">:</span> <span class="p">{</span>
+        <span class="s2">&quot;kp&quot;</span><span class="p">:</span> <span class="s2">&quot;motor.iqCtrl.kp&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;ki&quot;</span><span class="p">:</span> <span class="s2">&quot;motor.iqCtrl.ki&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;nkp&quot;</span><span class="p">:</span> <span class="s2">&quot;motor.iqCtrl.nkp&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;nki&quot;</span><span class="p">:</span> <span class="s2">&quot;motor.iqCtrl.nki&quot;</span><span class="p">,</span>
+    <span class="p">},</span>
+<span class="p">}</span>
+
+<span class="n">_VELOCITY_GAIN_VARS</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">&quot;kp&quot;</span><span class="p">:</span> <span class="s2">&quot;motor.omegaCtrl.kp&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;ki&quot;</span><span class="p">:</span> <span class="s2">&quot;motor.omegaCtrl.ki&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;nkp&quot;</span><span class="p">:</span> <span class="s2">&quot;motor.omegaCtrl.nkp&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;nki&quot;</span><span class="p">:</span> <span class="s2">&quot;motor.omegaCtrl.nki&quot;</span><span class="p">,</span>
+<span class="p">}</span>
+
+<span class="c1"># parameters.json keys</span>
+<span class="n">_FS_CURRENT</span> <span class="o">=</span> <span class="s2">&quot;mcapi.fullscale.current&quot;</span>
+<span class="n">_FS_VOLTAGE</span> <span class="o">=</span> <span class="s2">&quot;mcapi.fullscale.voltage&quot;</span>
+<span class="n">_FS_VELOCITY</span> <span class="o">=</span> <span class="s2">&quot;mcapi.fullscale.velocity&quot;</span>
+<span class="n">_PARAM_KIP</span> <span class="o">=</span> <span class="s2">&quot;foc.kip&quot;</span>
+<span class="n">_PARAM_KII</span> <span class="o">=</span> <span class="s2">&quot;foc.kii&quot;</span>
+<span class="n">_PARAM_KWP</span> <span class="o">=</span> <span class="s2">&quot;foc.kwp&quot;</span>
+<span class="n">_PARAM_KWI</span> <span class="o">=</span> <span class="s2">&quot;foc.kwi&quot;</span>
+
+<span class="c1"># Q15 duty-cycle scale (firmware represents 0..1 as 0..32768)</span>
+<span class="n">_DUTY_SCALE</span> <span class="o">=</span> <span class="mf">32768.0</span>
+
+
+<div class="viewcode-block" id="Motor">
+<a class="viewcode-back" href="../../api/motor.html#pymcaf.motor.Motor">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">Motor</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Typed access to MCAF motor control variables in engineering units.</span>
+
+<span class="sd">    All current values are in Amps, voltages in Volts, velocities in RPM,</span>
+<span class="sd">    and duty cycles as fractional values (0.0 to 1.0).</span>
+
+<span class="sd">    Instantiated automatically by :attr:`pymcaf.Connection.motor`.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+
+    <span class="c1"># ── Public variable identifiers ───────────────────────────────────</span>
+    <span class="c1">#</span>
+    <span class="c1"># Generic motor control names mapped to framework-specific firmware</span>
+    <span class="c1"># variable identifiers.  Other SDKs (e.g. pyqspin) would expose the</span>
+    <span class="c1"># same constant names with their own framework-specific values.</span>
+
+    <span class="n">VAR_CURRENT_DQ_D</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">_VAR_IDQ_D</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Measured d-axis current.&quot;&quot;&quot;</span>
+    <span class="n">VAR_CURRENT_DQ_Q</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">_VAR_IDQ_Q</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Measured q-axis current.&quot;&quot;&quot;</span>
+    <span class="n">VAR_CURRENT_CMD_DQ_D</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">_VAR_IDQCMD_D</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;d-axis current command (post-perturbation).&quot;&quot;&quot;</span>
+    <span class="n">VAR_CURRENT_CMD_DQ_Q</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">_VAR_IDQCMD_Q</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;q-axis current command (post-perturbation).&quot;&quot;&quot;</span>
+    <span class="n">VAR_VOLTAGE_DQ_D</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">_VAR_VDQ_D</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;d-axis output voltage.&quot;&quot;&quot;</span>
+    <span class="n">VAR_VOLTAGE_DQ_Q</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">_VAR_VDQ_Q</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;q-axis output voltage.&quot;&quot;&quot;</span>
+    <span class="n">VAR_VELOCITY</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">_VAR_OMEGA_ELECTRICAL</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Estimated electrical velocity.&quot;&quot;&quot;</span>
+    <span class="n">VAR_VELOCITY_CMD</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">_VAR_VELOCITY_CMD</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Velocity command (user input).&quot;&quot;&quot;</span>
+    <span class="n">VAR_VELOCITY_REF</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">_VAR_OMEGA_CMD</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Velocity reference to speed controller (post rate-limiting).&quot;&quot;&quot;</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">conn</span><span class="p">:</span> <span class="n">Connection</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span> <span class="o">=</span> <span class="n">conn</span>
+
+    <span class="c1"># ── Helpers ────────────────────────────────────────────────────────</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_read_dq</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">d_var</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">q_var</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">fs</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DQPair</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">DQPair</span><span class="p">(</span>
+            <span class="n">d</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_q15</span><span class="p">(</span><span class="n">d_var</span><span class="p">,</span> <span class="n">fs</span><span class="p">),</span>
+            <span class="n">q</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_q15</span><span class="p">(</span><span class="n">q_var</span><span class="p">,</span> <span class="n">fs</span><span class="p">),</span>
+        <span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_write_dq</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">d_var</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">q_var</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">fs</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">val</span><span class="p">:</span> <span class="n">DQPair</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">write_q15</span><span class="p">(</span><span class="n">d_var</span><span class="p">,</span> <span class="n">val</span><span class="o">.</span><span class="n">d</span><span class="p">,</span> <span class="n">fs</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">write_q15</span><span class="p">(</span><span class="n">q_var</span><span class="p">,</span> <span class="n">val</span><span class="o">.</span><span class="n">q</span><span class="p">,</span> <span class="n">fs</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_read_ab</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">a_var</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">b_var</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">fs</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AlphaBetaPair</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">AlphaBetaPair</span><span class="p">(</span>
+            <span class="n">alpha</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_q15</span><span class="p">(</span><span class="n">a_var</span><span class="p">,</span> <span class="n">fs</span><span class="p">),</span>
+            <span class="n">beta</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_q15</span><span class="p">(</span><span class="n">b_var</span><span class="p">,</span> <span class="n">fs</span><span class="p">),</span>
+        <span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_read_abc_q15</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">a</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">b</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">c</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">fs</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ABCTriple</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">ABCTriple</span><span class="p">(</span>
+            <span class="n">a</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_q15</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">fs</span><span class="p">),</span>
+            <span class="n">b</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_q15</span><span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="n">fs</span><span class="p">),</span>
+            <span class="n">c</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_q15</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">fs</span><span class="p">),</span>
+        <span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_read_abc_duty</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">a</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">b</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">c</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ABCTriple</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">ABCTriple</span><span class="p">(</span>
+            <span class="n">a</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_raw</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">/</span> <span class="n">_DUTY_SCALE</span><span class="p">,</span>
+            <span class="n">b</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_raw</span><span class="p">(</span><span class="n">b</span><span class="p">)</span> <span class="o">/</span> <span class="n">_DUTY_SCALE</span><span class="p">,</span>
+            <span class="n">c</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_raw</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="o">/</span> <span class="n">_DUTY_SCALE</span><span class="p">,</span>
+        <span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_read_pi_gain</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">gain_var</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">shift_var</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">param_key</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Read a PI gain and convert to engineering units.</span>
+
+<span class="sd">        Accounts for the runtime shift count (nkp/nki) to compute the</span>
+<span class="sd">        effective Q-format before converting.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            Tuple of (engineering_value, raw_counts, effective_q).</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">params</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">_require_params</span><span class="p">()</span>
+        <span class="n">counts</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_raw</span><span class="p">(</span><span class="n">gain_var</span><span class="p">))</span>
+        <span class="n">nkp</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_raw</span><span class="p">(</span><span class="n">shift_var</span><span class="p">))</span>
+        <span class="n">info</span> <span class="o">=</span> <span class="n">params</span><span class="o">.</span><span class="n">get_info</span><span class="p">(</span><span class="n">param_key</span><span class="p">)</span>
+        <span class="n">effective_q</span> <span class="o">=</span> <span class="mi">15</span> <span class="o">-</span> <span class="n">nkp</span>
+        <span class="n">eng_value</span> <span class="o">=</span> <span class="p">(</span><span class="n">counts</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="n">effective_q</span><span class="p">))</span> <span class="o">*</span> <span class="n">info</span><span class="o">.</span><span class="n">scale</span>
+        <span class="k">return</span> <span class="n">eng_value</span><span class="p">,</span> <span class="n">counts</span><span class="p">,</span> <span class="n">effective_q</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_write_pi_gain</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">gain_var</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">shift_var</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">param_key</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Convert an engineering gain value and write to firmware.</span>
+
+<span class="sd">        Computes the fixed-point representation, adjusting the shift</span>
+<span class="sd">        count if the value overflows Q15.  Writes both the gain and</span>
+<span class="sd">        shift variables to firmware.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            Tuple of (counts, nkp) actually written.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">params</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">_require_params</span><span class="p">()</span>
+        <span class="n">info</span> <span class="o">=</span> <span class="n">params</span><span class="o">.</span><span class="n">get_info</span><span class="p">(</span><span class="n">param_key</span><span class="p">)</span>
+        <span class="n">nkp</span> <span class="o">=</span> <span class="mi">15</span> <span class="o">-</span> <span class="n">info</span><span class="o">.</span><span class="n">q</span>
+        <span class="n">effective_q</span> <span class="o">=</span> <span class="mi">15</span> <span class="o">-</span> <span class="n">nkp</span>
+        <span class="n">counts</span> <span class="o">=</span> <span class="nb">round</span><span class="p">(</span><span class="n">value</span> <span class="o">/</span> <span class="n">info</span><span class="o">.</span><span class="n">scale</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="n">effective_q</span><span class="p">))</span>
+
+        <span class="k">while</span> <span class="ow">not</span> <span class="p">(</span><span class="o">-</span><span class="mi">32768</span> <span class="o">&lt;=</span> <span class="n">counts</span> <span class="o">&lt;=</span> <span class="mi">32767</span><span class="p">)</span> <span class="ow">and</span> <span class="n">effective_q</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">nkp</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="n">effective_q</span> <span class="o">=</span> <span class="mi">15</span> <span class="o">-</span> <span class="n">nkp</span>
+            <span class="n">counts</span> <span class="o">=</span> <span class="nb">round</span><span class="p">(</span><span class="n">value</span> <span class="o">/</span> <span class="n">info</span><span class="o">.</span><span class="n">scale</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="n">effective_q</span><span class="p">))</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="o">-</span><span class="mi">32768</span> <span class="o">&lt;=</span> <span class="n">counts</span> <span class="o">&lt;=</span> <span class="mi">32767</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">&quot;Cannot represent </span><span class="si">{</span><span class="n">value</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">info</span><span class="o">.</span><span class="n">units</span><span class="si">}</span><span class="s2"> for </span><span class="si">{</span><span class="n">param_key</span><span class="si">!r}</span><span class="s2"> &quot;</span>
+                <span class="sa">f</span><span class="s2">&quot;in int16 (tried nkp up to </span><span class="si">{</span><span class="n">nkp</span><span class="si">}</span><span class="s2">, Q</span><span class="si">{</span><span class="n">effective_q</span><span class="si">}</span><span class="s2">)&quot;</span>
+            <span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">write_raw</span><span class="p">(</span><span class="n">gain_var</span><span class="p">,</span> <span class="n">counts</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">write_raw</span><span class="p">(</span><span class="n">shift_var</span><span class="p">,</span> <span class="n">nkp</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">counts</span><span class="p">,</span> <span class="n">nkp</span>
+
+    <span class="c1"># ── Measured signals (read-only) ──────────────────────────────────</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">idq</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DQPair</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Measured dq-frame current (Amps).&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_read_dq</span><span class="p">(</span><span class="n">_VAR_IDQ_D</span><span class="p">,</span> <span class="n">_VAR_IDQ_Q</span><span class="p">,</span> <span class="n">_FS_CURRENT</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">idq_d</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Measured d-axis current (Amps).&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_q15</span><span class="p">(</span><span class="n">_VAR_IDQ_D</span><span class="p">,</span> <span class="n">_FS_CURRENT</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">idq_q</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Measured q-axis current (Amps).&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_q15</span><span class="p">(</span><span class="n">_VAR_IDQ_Q</span><span class="p">,</span> <span class="n">_FS_CURRENT</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">ialphabeta</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AlphaBetaPair</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Measured stationary-frame current (Amps).&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_read_ab</span><span class="p">(</span>
+            <span class="n">_VAR_IALPHABETA_ALPHA</span><span class="p">,</span> <span class="n">_VAR_IALPHABETA_BETA</span><span class="p">,</span> <span class="n">_FS_CURRENT</span><span class="p">,</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">ialphabeta_alpha</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Measured alpha-axis current (Amps).&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_q15</span><span class="p">(</span><span class="n">_VAR_IALPHABETA_ALPHA</span><span class="p">,</span> <span class="n">_FS_CURRENT</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">ialphabeta_beta</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Measured beta-axis current (Amps).&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_q15</span><span class="p">(</span><span class="n">_VAR_IALPHABETA_BETA</span><span class="p">,</span> <span class="n">_FS_CURRENT</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">iabc</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ABCTriple</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Measured three-phase current (Amps).&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_read_abc_q15</span><span class="p">(</span>
+            <span class="n">_VAR_IABC_A</span><span class="p">,</span> <span class="n">_VAR_IABC_B</span><span class="p">,</span> <span class="n">_VAR_IABC_C</span><span class="p">,</span> <span class="n">_FS_CURRENT</span><span class="p">,</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">iabc_a</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Measured phase-A current (Amps).&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_q15</span><span class="p">(</span><span class="n">_VAR_IABC_A</span><span class="p">,</span> <span class="n">_FS_CURRENT</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">iabc_b</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Measured phase-B current (Amps).&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_q15</span><span class="p">(</span><span class="n">_VAR_IABC_B</span><span class="p">,</span> <span class="n">_FS_CURRENT</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">iabc_c</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Measured phase-C current (Amps).&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_q15</span><span class="p">(</span><span class="n">_VAR_IABC_C</span><span class="p">,</span> <span class="n">_FS_CURRENT</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">vdq</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DQPair</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Output dq-frame voltage (Volts).&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_read_dq</span><span class="p">(</span><span class="n">_VAR_VDQ_D</span><span class="p">,</span> <span class="n">_VAR_VDQ_Q</span><span class="p">,</span> <span class="n">_FS_VOLTAGE</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">vdq_d</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Output d-axis voltage (Volts).&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_q15</span><span class="p">(</span><span class="n">_VAR_VDQ_D</span><span class="p">,</span> <span class="n">_FS_VOLTAGE</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">vdq_q</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Output q-axis voltage (Volts).&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_q15</span><span class="p">(</span><span class="n">_VAR_VDQ_Q</span><span class="p">,</span> <span class="n">_FS_VOLTAGE</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">valphabeta</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AlphaBetaPair</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Output stationary-frame voltage (Volts).&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_read_ab</span><span class="p">(</span>
+            <span class="n">_VAR_VALPHABETA_ALPHA</span><span class="p">,</span> <span class="n">_VAR_VALPHABETA_BETA</span><span class="p">,</span> <span class="n">_FS_VOLTAGE</span><span class="p">,</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">valphabeta_alpha</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Output alpha-axis voltage (Volts).&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_q15</span><span class="p">(</span><span class="n">_VAR_VALPHABETA_ALPHA</span><span class="p">,</span> <span class="n">_FS_VOLTAGE</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">valphabeta_beta</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Output beta-axis voltage (Volts).&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_q15</span><span class="p">(</span><span class="n">_VAR_VALPHABETA_BETA</span><span class="p">,</span> <span class="n">_FS_VOLTAGE</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">vabc</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ABCTriple</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Desired phase voltages (Volts).&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_read_abc_q15</span><span class="p">(</span>
+            <span class="n">_VAR_VABC_A</span><span class="p">,</span> <span class="n">_VAR_VABC_B</span><span class="p">,</span> <span class="n">_VAR_VABC_C</span><span class="p">,</span> <span class="n">_FS_VOLTAGE</span><span class="p">,</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">vabc_a</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Desired phase-A voltage (Volts).&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_q15</span><span class="p">(</span><span class="n">_VAR_VABC_A</span><span class="p">,</span> <span class="n">_FS_VOLTAGE</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">vabc_b</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Desired phase-B voltage (Volts).&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_q15</span><span class="p">(</span><span class="n">_VAR_VABC_B</span><span class="p">,</span> <span class="n">_FS_VOLTAGE</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">vabc_c</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Desired phase-C voltage (Volts).&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_q15</span><span class="p">(</span><span class="n">_VAR_VABC_C</span><span class="p">,</span> <span class="n">_FS_VOLTAGE</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">omega</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Estimated motor velocity (RPM).&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_q15</span><span class="p">(</span><span class="n">_VAR_OMEGA_ELECTRICAL</span><span class="p">,</span> <span class="n">_FS_VELOCITY</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">theta_electrical</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Electrical angle (degrees, 0-360).&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_raw</span><span class="p">(</span><span class="n">_VAR_THETA_ELECTRICAL</span><span class="p">))</span> <span class="o">*</span> <span class="p">(</span><span class="mf">360.0</span> <span class="o">/</span> <span class="mf">65536.0</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">vdc</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;DC link voltage (Volts).&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_q15</span><span class="p">(</span><span class="n">_VAR_VDC</span><span class="p">,</span> <span class="n">_FS_VOLTAGE</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">state</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MotorState</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Motor state machine state.&quot;&quot;&quot;</span>
+        <span class="n">value</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_raw</span><span class="p">(</span><span class="n">_VAR_MOTOR_STATE</span><span class="p">))</span>
+        <span class="n">name</span> <span class="o">=</span> <span class="n">MOTOR_STATES</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;UNKNOWN(</span><span class="si">{</span><span class="n">value</span><span class="si">}</span><span class="s2">)&quot;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">MotorState</span><span class="p">(</span><span class="n">value</span><span class="o">=</span><span class="n">value</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">)</span>
+
+    <span class="c1"># ── Command signals ───────────────────────────────────────────────</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">idq_cmd_raw</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DQPair</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Current command pre-perturbation (Amps).&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_read_dq</span><span class="p">(</span><span class="n">_VAR_IDQCMDRAW_D</span><span class="p">,</span> <span class="n">_VAR_IDQCMDRAW_Q</span><span class="p">,</span> <span class="n">_FS_CURRENT</span><span class="p">)</span>
+
+    <span class="nd">@idq_cmd_raw</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">idq_cmd_raw</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">DQPair</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_write_dq</span><span class="p">(</span><span class="n">_VAR_IDQCMDRAW_D</span><span class="p">,</span> <span class="n">_VAR_IDQCMDRAW_Q</span><span class="p">,</span> <span class="n">_FS_CURRENT</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">idq_cmd_raw_d</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;D-axis current command pre-perturbation (Amps).&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_q15</span><span class="p">(</span><span class="n">_VAR_IDQCMDRAW_D</span><span class="p">,</span> <span class="n">_FS_CURRENT</span><span class="p">)</span>
+
+    <span class="nd">@idq_cmd_raw_d</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">idq_cmd_raw_d</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">write_q15</span><span class="p">(</span><span class="n">_VAR_IDQCMDRAW_D</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="n">_FS_CURRENT</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">idq_cmd_raw_q</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Q-axis current command pre-perturbation (Amps).&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_q15</span><span class="p">(</span><span class="n">_VAR_IDQCMDRAW_Q</span><span class="p">,</span> <span class="n">_FS_CURRENT</span><span class="p">)</span>
+
+    <span class="nd">@idq_cmd_raw_q</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">idq_cmd_raw_q</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">write_q15</span><span class="p">(</span><span class="n">_VAR_IDQCMDRAW_Q</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="n">_FS_CURRENT</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">idq_cmd</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DQPair</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Current command post-perturbation (Amps, read-only).&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_read_dq</span><span class="p">(</span><span class="n">_VAR_IDQCMD_D</span><span class="p">,</span> <span class="n">_VAR_IDQCMD_Q</span><span class="p">,</span> <span class="n">_FS_CURRENT</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">idq_cmd_d</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;D-axis current command post-perturbation (Amps, read-only).&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_q15</span><span class="p">(</span><span class="n">_VAR_IDQCMD_D</span><span class="p">,</span> <span class="n">_FS_CURRENT</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">idq_cmd_q</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Q-axis current command post-perturbation (Amps, read-only).&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_q15</span><span class="p">(</span><span class="n">_VAR_IDQCMD_Q</span><span class="p">,</span> <span class="n">_FS_CURRENT</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">vdq_cmd</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DQPair</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Voltage command (Volts).&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_read_dq</span><span class="p">(</span><span class="n">_VAR_VDQCMD_D</span><span class="p">,</span> <span class="n">_VAR_VDQCMD_Q</span><span class="p">,</span> <span class="n">_FS_VOLTAGE</span><span class="p">)</span>
+
+    <span class="nd">@vdq_cmd</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">vdq_cmd</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">DQPair</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_write_dq</span><span class="p">(</span><span class="n">_VAR_VDQCMD_D</span><span class="p">,</span> <span class="n">_VAR_VDQCMD_Q</span><span class="p">,</span> <span class="n">_FS_VOLTAGE</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">vdq_cmd_d</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;D-axis voltage command (Volts).&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_q15</span><span class="p">(</span><span class="n">_VAR_VDQCMD_D</span><span class="p">,</span> <span class="n">_FS_VOLTAGE</span><span class="p">)</span>
+
+    <span class="nd">@vdq_cmd_d</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">vdq_cmd_d</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">write_q15</span><span class="p">(</span><span class="n">_VAR_VDQCMD_D</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="n">_FS_VOLTAGE</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">vdq_cmd_q</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Q-axis voltage command (Volts).&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_q15</span><span class="p">(</span><span class="n">_VAR_VDQCMD_Q</span><span class="p">,</span> <span class="n">_FS_VOLTAGE</span><span class="p">)</span>
+
+    <span class="nd">@vdq_cmd_q</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">vdq_cmd_q</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">write_q15</span><span class="p">(</span><span class="n">_VAR_VDQCMD_Q</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="n">_FS_VOLTAGE</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">velocity_cmd</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Velocity command (RPM).&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_q15</span><span class="p">(</span><span class="n">_VAR_VELOCITY_CMD</span><span class="p">,</span> <span class="n">_FS_VELOCITY</span><span class="p">)</span>
+
+    <span class="nd">@velocity_cmd</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">velocity_cmd</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">write_q15</span><span class="p">(</span><span class="n">_VAR_VELOCITY_CMD</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="n">_FS_VELOCITY</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">velocity_cmd_rate_limited</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Rate-limited velocity command (RPM, read-only).&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_q15</span><span class="p">(</span><span class="n">_VAR_VELOCITY_CMD_RL</span><span class="p">,</span> <span class="n">_FS_VELOCITY</span><span class="p">)</span>
+
+    <span class="c1"># ── Duty cycles ───────────────────────────────────────────────────</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">dabc_raw</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ABCTriple</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Duty cycles before dead-time compensation, ZSM, and clipping (0.0-1.0).&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_read_abc_duty</span><span class="p">(</span>
+            <span class="n">_VAR_DABC_RAW_A</span><span class="p">,</span> <span class="n">_VAR_DABC_RAW_B</span><span class="p">,</span> <span class="n">_VAR_DABC_RAW_C</span><span class="p">,</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">dabc_raw_a</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Phase-A duty cycle before dead-time comp, ZSM, and clipping (0.0-1.0).&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_raw</span><span class="p">(</span><span class="n">_VAR_DABC_RAW_A</span><span class="p">)</span> <span class="o">/</span> <span class="n">_DUTY_SCALE</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">dabc_raw_b</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Phase-B duty cycle before dead-time comp, ZSM, and clipping (0.0-1.0).&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_raw</span><span class="p">(</span><span class="n">_VAR_DABC_RAW_B</span><span class="p">)</span> <span class="o">/</span> <span class="n">_DUTY_SCALE</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">dabc_raw_c</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Phase-C duty cycle before dead-time comp, ZSM, and clipping (0.0-1.0).&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_raw</span><span class="p">(</span><span class="n">_VAR_DABC_RAW_C</span><span class="p">)</span> <span class="o">/</span> <span class="n">_DUTY_SCALE</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">dabc_unshifted</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ABCTriple</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Duty cycles after dead-time comp, before ZSM and clipping (0.0-1.0).&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_read_abc_duty</span><span class="p">(</span>
+            <span class="n">_VAR_DABC_UNSHIFTED_A</span><span class="p">,</span> <span class="n">_VAR_DABC_UNSHIFTED_B</span><span class="p">,</span> <span class="n">_VAR_DABC_UNSHIFTED_C</span><span class="p">,</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">dabc_unshifted_a</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Phase-A duty cycle after dead-time comp, before ZSM and clipping (0.0-1.0).&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_raw</span><span class="p">(</span><span class="n">_VAR_DABC_UNSHIFTED_A</span><span class="p">)</span> <span class="o">/</span> <span class="n">_DUTY_SCALE</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">dabc_unshifted_b</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Phase-B duty cycle after dead-time comp, before ZSM and clipping (0.0-1.0).&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_raw</span><span class="p">(</span><span class="n">_VAR_DABC_UNSHIFTED_B</span><span class="p">)</span> <span class="o">/</span> <span class="n">_DUTY_SCALE</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">dabc_unshifted_c</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Phase-C duty cycle after dead-time comp, before ZSM and clipping (0.0-1.0).&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_raw</span><span class="p">(</span><span class="n">_VAR_DABC_UNSHIFTED_C</span><span class="p">)</span> <span class="o">/</span> <span class="n">_DUTY_SCALE</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">dabc</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ABCTriple</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Final duty cycles after ZSM and clipping (0.0-1.0).&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_read_abc_duty</span><span class="p">(</span><span class="n">_VAR_DABC_A</span><span class="p">,</span> <span class="n">_VAR_DABC_B</span><span class="p">,</span> <span class="n">_VAR_DABC_C</span><span class="p">)</span>
+
+    <span class="nd">@dabc</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">dabc</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">ABCTriple</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">write_raw</span><span class="p">(</span><span class="n">_VAR_DABC_A</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">value</span><span class="o">.</span><span class="n">a</span> <span class="o">*</span> <span class="n">_DUTY_SCALE</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">write_raw</span><span class="p">(</span><span class="n">_VAR_DABC_B</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">value</span><span class="o">.</span><span class="n">b</span> <span class="o">*</span> <span class="n">_DUTY_SCALE</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">write_raw</span><span class="p">(</span><span class="n">_VAR_DABC_C</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">value</span><span class="o">.</span><span class="n">c</span> <span class="o">*</span> <span class="n">_DUTY_SCALE</span><span class="p">))</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">dabc_a</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Final phase-A duty cycle (0.0-1.0).&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_raw</span><span class="p">(</span><span class="n">_VAR_DABC_A</span><span class="p">)</span> <span class="o">/</span> <span class="n">_DUTY_SCALE</span>
+
+    <span class="nd">@dabc_a</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">dabc_a</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">write_raw</span><span class="p">(</span><span class="n">_VAR_DABC_A</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">value</span> <span class="o">*</span> <span class="n">_DUTY_SCALE</span><span class="p">))</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">dabc_b</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Final phase-B duty cycle (0.0-1.0).&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_raw</span><span class="p">(</span><span class="n">_VAR_DABC_B</span><span class="p">)</span> <span class="o">/</span> <span class="n">_DUTY_SCALE</span>
+
+    <span class="nd">@dabc_b</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">dabc_b</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">write_raw</span><span class="p">(</span><span class="n">_VAR_DABC_B</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">value</span> <span class="o">*</span> <span class="n">_DUTY_SCALE</span><span class="p">))</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">dabc_c</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Final phase-C duty cycle (0.0-1.0).&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">read_raw</span><span class="p">(</span><span class="n">_VAR_DABC_C</span><span class="p">)</span> <span class="o">/</span> <span class="n">_DUTY_SCALE</span>
+
+    <span class="nd">@dabc_c</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">dabc_c</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">write_raw</span><span class="p">(</span><span class="n">_VAR_DABC_C</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">value</span> <span class="o">*</span> <span class="n">_DUTY_SCALE</span><span class="p">))</span>
+
+    <span class="c1"># ── Current loop PI gains ────────────────────────────────────────</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">current_kp_d</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;D-axis current loop proportional gain (V/A).&quot;&quot;&quot;</span>
+        <span class="n">v</span> <span class="o">=</span> <span class="n">_CURRENT_GAIN_VARS</span><span class="p">[</span><span class="s2">&quot;d&quot;</span><span class="p">]</span>
+        <span class="n">eng</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_read_pi_gain</span><span class="p">(</span><span class="n">v</span><span class="p">[</span><span class="s2">&quot;kp&quot;</span><span class="p">],</span> <span class="n">v</span><span class="p">[</span><span class="s2">&quot;nkp&quot;</span><span class="p">],</span> <span class="n">_PARAM_KIP</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">eng</span>
+
+    <span class="nd">@current_kp_d</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">current_kp_d</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">v</span> <span class="o">=</span> <span class="n">_CURRENT_GAIN_VARS</span><span class="p">[</span><span class="s2">&quot;d&quot;</span><span class="p">]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_write_pi_gain</span><span class="p">(</span><span class="n">v</span><span class="p">[</span><span class="s2">&quot;kp&quot;</span><span class="p">],</span> <span class="n">v</span><span class="p">[</span><span class="s2">&quot;nkp&quot;</span><span class="p">],</span> <span class="n">_PARAM_KIP</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">current_ki_d</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;D-axis current loop integral gain (V/A/s).&quot;&quot;&quot;</span>
+        <span class="n">v</span> <span class="o">=</span> <span class="n">_CURRENT_GAIN_VARS</span><span class="p">[</span><span class="s2">&quot;d&quot;</span><span class="p">]</span>
+        <span class="n">eng</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_read_pi_gain</span><span class="p">(</span><span class="n">v</span><span class="p">[</span><span class="s2">&quot;ki&quot;</span><span class="p">],</span> <span class="n">v</span><span class="p">[</span><span class="s2">&quot;nki&quot;</span><span class="p">],</span> <span class="n">_PARAM_KII</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">eng</span>
+
+    <span class="nd">@current_ki_d</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">current_ki_d</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">v</span> <span class="o">=</span> <span class="n">_CURRENT_GAIN_VARS</span><span class="p">[</span><span class="s2">&quot;d&quot;</span><span class="p">]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_write_pi_gain</span><span class="p">(</span><span class="n">v</span><span class="p">[</span><span class="s2">&quot;ki&quot;</span><span class="p">],</span> <span class="n">v</span><span class="p">[</span><span class="s2">&quot;nki&quot;</span><span class="p">],</span> <span class="n">_PARAM_KII</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">current_kp_q</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Q-axis current loop proportional gain (V/A).&quot;&quot;&quot;</span>
+        <span class="n">v</span> <span class="o">=</span> <span class="n">_CURRENT_GAIN_VARS</span><span class="p">[</span><span class="s2">&quot;q&quot;</span><span class="p">]</span>
+        <span class="n">eng</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_read_pi_gain</span><span class="p">(</span><span class="n">v</span><span class="p">[</span><span class="s2">&quot;kp&quot;</span><span class="p">],</span> <span class="n">v</span><span class="p">[</span><span class="s2">&quot;nkp&quot;</span><span class="p">],</span> <span class="n">_PARAM_KIP</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">eng</span>
+
+    <span class="nd">@current_kp_q</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">current_kp_q</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">v</span> <span class="o">=</span> <span class="n">_CURRENT_GAIN_VARS</span><span class="p">[</span><span class="s2">&quot;q&quot;</span><span class="p">]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_write_pi_gain</span><span class="p">(</span><span class="n">v</span><span class="p">[</span><span class="s2">&quot;kp&quot;</span><span class="p">],</span> <span class="n">v</span><span class="p">[</span><span class="s2">&quot;nkp&quot;</span><span class="p">],</span> <span class="n">_PARAM_KIP</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">current_ki_q</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Q-axis current loop integral gain (V/A/s).&quot;&quot;&quot;</span>
+        <span class="n">v</span> <span class="o">=</span> <span class="n">_CURRENT_GAIN_VARS</span><span class="p">[</span><span class="s2">&quot;q&quot;</span><span class="p">]</span>
+        <span class="n">eng</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_read_pi_gain</span><span class="p">(</span><span class="n">v</span><span class="p">[</span><span class="s2">&quot;ki&quot;</span><span class="p">],</span> <span class="n">v</span><span class="p">[</span><span class="s2">&quot;nki&quot;</span><span class="p">],</span> <span class="n">_PARAM_KII</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">eng</span>
+
+    <span class="nd">@current_ki_q</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">current_ki_q</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">v</span> <span class="o">=</span> <span class="n">_CURRENT_GAIN_VARS</span><span class="p">[</span><span class="s2">&quot;q&quot;</span><span class="p">]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_write_pi_gain</span><span class="p">(</span><span class="n">v</span><span class="p">[</span><span class="s2">&quot;ki&quot;</span><span class="p">],</span> <span class="n">v</span><span class="p">[</span><span class="s2">&quot;nki&quot;</span><span class="p">],</span> <span class="n">_PARAM_KII</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
+
+    <span class="c1"># ── Velocity loop PI gains ────────────────────────────────────────</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">velocity_kp</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Velocity loop proportional gain (A/(rad/s)).&quot;&quot;&quot;</span>
+        <span class="n">eng</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_read_pi_gain</span><span class="p">(</span>
+            <span class="n">_VELOCITY_GAIN_VARS</span><span class="p">[</span><span class="s2">&quot;kp&quot;</span><span class="p">],</span> <span class="n">_VELOCITY_GAIN_VARS</span><span class="p">[</span><span class="s2">&quot;nkp&quot;</span><span class="p">],</span> <span class="n">_PARAM_KWP</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="k">return</span> <span class="n">eng</span>
+
+    <span class="nd">@velocity_kp</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">velocity_kp</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_write_pi_gain</span><span class="p">(</span>
+            <span class="n">_VELOCITY_GAIN_VARS</span><span class="p">[</span><span class="s2">&quot;kp&quot;</span><span class="p">],</span> <span class="n">_VELOCITY_GAIN_VARS</span><span class="p">[</span><span class="s2">&quot;nkp&quot;</span><span class="p">],</span>
+            <span class="n">_PARAM_KWP</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">velocity_ki</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Velocity loop integral gain (A/rad).&quot;&quot;&quot;</span>
+        <span class="n">eng</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_read_pi_gain</span><span class="p">(</span>
+            <span class="n">_VELOCITY_GAIN_VARS</span><span class="p">[</span><span class="s2">&quot;ki&quot;</span><span class="p">],</span> <span class="n">_VELOCITY_GAIN_VARS</span><span class="p">[</span><span class="s2">&quot;nki&quot;</span><span class="p">],</span> <span class="n">_PARAM_KWI</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="k">return</span> <span class="n">eng</span>
+
+    <span class="nd">@velocity_ki</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">velocity_ki</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_write_pi_gain</span><span class="p">(</span>
+            <span class="n">_VELOCITY_GAIN_VARS</span><span class="p">[</span><span class="s2">&quot;ki&quot;</span><span class="p">],</span> <span class="n">_VELOCITY_GAIN_VARS</span><span class="p">[</span><span class="s2">&quot;nki&quot;</span><span class="p">],</span>
+            <span class="n">_PARAM_KWI</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span>
+        <span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;Motor(conn=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="si">!r}</span><span class="s2">)&quot;</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024-2026, Microchip Technology, Inc..</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
